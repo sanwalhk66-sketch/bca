@@ -3,61 +3,169 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Python Notes - BCA First Semester</title>
+  <title>Python Syllabus &amp; Notes | BCA DCSA Club</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('bca-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
-
 <body>
 
-  <h1>Computer Fundamentals & Problem Solving using Python</h1>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Open sidebar menu" aria-expanded="false">☰</button>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">BCA</span>
+        <span>BCA DCSA Club</span>
+      </a>
+      <nav class="topnav" aria-label="Main website navigation">
+        <a href="index.html">Dashboard</a>
+        <a href="timetable.html">Timetable</a>
+        <a href="notes.html">Notes</a>
+        <a href="fee-structure.html">Fee Structure</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+    </div>
 
-  <p>
-    BCA First Semester — Course Code: B25-CIL-101
-  </p>
+    <div class="topbar-right">
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
 
-  <h2>Unit 1: Computer Fundamentals</h2>
-  <ul>
-    <li>Components of a computer system</li>
-    <li>CPU, memory, input and output devices</li>
-    <li>System software and application software</li>
-    <li>Operating systems</li>
-    <li>Number systems: binary, octal, decimal and hexadecimal</li>
-    <li>Binary arithmetic</li>
-    <li>Logic gates and truth tables</li>
-  </ul>
+  <div class="site-shell">
+    <aside class="sidebar" id="siteSidebar" aria-label="Portal navigation">
+      <div>
+        <div class="sidebar-group-title">Portal</div>
+        <ul class="sidebar-menu">
+          <li><a href="index.html"><span class="sidebar-link-main"><span>🏠</span><span>Dashboard</span></span></a></li>
+          <li><a href="timetable.html"><span class="sidebar-link-main"><span>📅</span><span>Weekly Timetable</span></span></a></li>
+          <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
+          <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
+          <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+        </ul>
+      </div>
 
-  <h2>Unit 2: Problem Solving & Python Basics</h2>
-  <ul>
-    <li>Algorithms</li>
-    <li>Flowcharts and pseudocode</li>
-    <li>Programming languages</li>
-    <li>Compiler vs interpreter</li>
-    <li>Python features and IDEs</li>
-    <li>Python syntax and indentation</li>
-    <li>Variables and data types</li>
-    <li>Input and output</li>
-  </ul>
+      <div>
+        <div class="sidebar-group-title">Semester 1 Subjects</div>
+        <ul class="sidebar-menu">
+          <li><a href="python.html" class="active"><span class="sidebar-link-main"><span>🐍</span><span>Python (CIL101)</span></span><span class="mini-pill" data-sidebar-progress="python">0%</span></a></li>
+          <li><a href="web-tech.html"><span class="sidebar-link-main"><span>🌐</span><span>Web Tech (CIL102)</span></span><span class="mini-pill" data-sidebar-progress="web-tech">0%</span></a></li>
+          <li><a href="linux.html"><span class="sidebar-link-main"><span>🐧</span><span>Linux &amp; Shell</span></span><span class="mini-pill" data-sidebar-progress="linux">0%</span></a></li>
+          <li><a href="datascience.html"><span class="sidebar-link-main"><span>📈</span><span>Data Science</span></span><span class="mini-pill" data-sidebar-progress="datascience">0%</span></a></li>
+          <li><a href="statistics.html"><span class="sidebar-link-main"><span>📐</span><span>Statistics</span></span><span class="mini-pill" data-sidebar-progress="statistics">0%</span></a></li>
+        </ul>
+      </div>
+    </aside>
 
-  <h2>Unit 3: Python Programming</h2>
-  <ul>
-    <li>Arithmetic, relational and logical operators</li>
-    <li>Conditional statements</li>
-    <li>Loops</li>
-    <li>Break and continue</li>
-    <li>Functions</li>
-    <li>Arguments and return values</li>
-    <li>String operations and methods</li>
-  </ul>
+    <main class="main-area" data-subject-key="python">
+      <div>
+        <div class="breadcrumb">
+          <a href="index.html">Dashboard</a>
+          <span>/</span>
+          <span>Subjects</span>
+          <span>/</span>
+          <span>Python (B25-CIL-101)</span>
+        </div>
+        <div class="page-header">
+          <div>
+            <h1>Computer Fundamentals &amp; Problem Solving using Python</h1>
+            <p>BCA First Semester &bull; Course Code: B25-CIL-101 &bull; 4 Units</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="notes.html" class="btn btn-outline">Quick Notes</a>
+          </div>
+        </div>
+      </div>
 
-  <h2>Unit 4: Python Data Structures</h2>
-  <ul>
-    <li>Lists</li>
-    <li>Tuples</li>
-    <li>Dictionaries</li>
-    <li>Sets</li>
-    <li>Indexing and slicing</li>
-    <li>Common data-structure methods</li>
-  </ul>
+      <section class="progress-panel" aria-label="Syllabus progress">
+        <div class="progress-header">
+          <h2>Study Progress</h2>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="progressText" class="card-meta">0 of 28 topics covered (0%)</span>
+            <button type="button" class="btn btn-outline" id="resetProgressBtn" style="padding:5px 10px;font-size:0.8rem;">Reset</button>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </section>
 
+      <section class="units-grid">
+        <article class="unit-card">
+          <h2>Unit 1: Computer Fundamentals</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-1"><span>Components of a computer system</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-2"><span>CPU, memory, input and output devices</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-3"><span>System software and application software</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-4"><span>Operating systems</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-5"><span>Number systems: binary, octal, decimal and hexadecimal</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-6"><span>Binary arithmetic</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-7"><span>Logic gates and truth tables</span></label></li>
+          </ul>
+        </article>
+
+        <article class="unit-card">
+          <h2>Unit 2: Problem Solving &amp; Python Basics</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-1"><span>Algorithms</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-2"><span>Flowcharts and pseudocode</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-3"><span>Programming languages</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-4"><span>Compiler vs interpreter</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-5"><span>Python features and IDEs</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-6"><span>Python syntax and indentation</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-7"><span>Variables and data types</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-8"><span>Input and output</span></label></li>
+          </ul>
+        </article>
+
+        <article class="unit-card">
+          <h2>Unit 3: Python Programming</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-1"><span>Arithmetic, relational and logical operators</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-2"><span>Conditional statements</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-3"><span>Loops</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-4"><span>Break and continue</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-5"><span>Functions</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-6"><span>Arguments and return values</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-7"><span>String operations and methods</span></label></li>
+          </ul>
+        </article>
+
+        <article class="unit-card">
+          <h2>Unit 4: Python Data Structures</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-1"><span>Lists</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-2"><span>Tuples</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-3"><span>Dictionaries</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-4"><span>Sets</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-5"><span>Indexing and slicing</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-6"><span>Common data-structure methods</span></label></li>
+          </ul>
+        </article>
+      </section>
+
+      <nav class="subject-pager" aria-label="Subject pager">
+        <a href="index.html" class="btn btn-outline">← Dashboard</a>
+        <a href="web-tech.html" class="btn">Next: Web Technologies →</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 BCA DCSA Club</span>
+    <span>Notes &bull; Timetable &bull; Study Resources</span>
+  </footer>
+
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+  <script src="script.js"></script>
 </body>
 </html>

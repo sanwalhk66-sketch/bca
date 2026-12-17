@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resources &amp; Links | BCA DCSA Club</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('bca-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Open sidebar menu" aria-expanded="false">☰</button>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">BCA</span>
+        <span>BCA DCSA Club</span>
+      </a>
+      <nav class="topnav" aria-label="Main website navigation">
+        <a href="index.html">Dashboard</a>
+        <a href="timetable.html">Timetable</a>
+        <a href="notes.html">Notes</a>
+        <a href="fee-structure.html">Fee Structure</a>
+        <a href="resources.html" class="active">Resources</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div class="search-box">
+        <span aria-hidden="true">🔍</span>
+        <input type="search" id="globalSearch" placeholder="Filter resources..." aria-label="Filter resources">
+      </div>
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="site-shell">
+    <aside class="sidebar" id="siteSidebar" aria-label="Portal navigation">
+      <div>
+        <div class="sidebar-group-title">Portal</div>
+        <ul class="sidebar-menu">
+          <li><a href="index.html"><span class="sidebar-link-main"><span>🏠</span><span>Dashboard</span></span></a></li>
+          <li><a href="timetable.html"><span class="sidebar-link-main"><span>📅</span><span>Weekly Timetable</span></span></a></li>
+          <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
+          <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
+          <li><a href="resources.html" class="active"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="sidebar-group-title">Semester 1 Subjects</div>
+        <ul class="sidebar-menu">
+          <li><a href="python.html"><span class="sidebar-link-main"><span>🐍</span><span>Python (CIL101)</span></span><span class="mini-pill" data-sidebar-progress="python">0%</span></a></li>
+          <li><a href="web-tech.html"><span class="sidebar-link-main"><span>🌐</span><span>Web Tech (CIL102)</span></span><span class="mini-pill" data-sidebar-progress="web-tech">0%</span></a></li>
+          <li><a href="linux.html"><span class="sidebar-link-main"><span>🐧</span><span>Linux &amp; Shell</span></span><span class="mini-pill" data-sidebar-progress="linux">0%</span></a></li>
+          <li><a href="datascience.html"><span class="sidebar-link-main"><span>📈</span><span>Data Science</span></span><span class="mini-pill" data-sidebar-progress="datascience">0%</span></a></li>
+          <li><a href="statistics.html"><span class="sidebar-link-main"><span>📐</span><span>Statistics</span></span><span class="mini-pill" data-sidebar-progress="statistics">0%</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div>
+        <div class="breadcrumb">
+          <a href="index.html">Dashboard</a>
+          <span>/</span>
+          <span>Resources &amp; Announcements</span>
+        </div>
+        <div class="page-header">
+          <div>
+            <h1>Resources, Links &amp; Announcements</h1>
+            <p>Official documentation, study references, PDFs, and important semester notices.</p>
+          </div>
+        </div>
+      </div>
+
+      <section class="panel" aria-label="Important links directory">
+        <div class="panel-header">
+          <h2>Important Links &amp; Documentation</h2>
+        </div>
+
+        <div class="card-grid">
+          <article class="card searchable-card" data-keywords="pdf reference syllabus document">
+            <div class="card-top">
+              <span class="badge">Local Document</span>
+            </div>
+            <h3>Course Reference PDF</h3>
+            <p>Open the reference PDF file included in this BCA study portal repository.</p>
+            <div class="card-actions">
+              <a href="0ef5a6ae-782e-4b85-aa26-98efe213221a.pdf" target="_blank" rel="noopener noreferrer" class="btn">Open PDF</a>
+            </div>
+          </article>
+
+          <article class="card searchable-card" data-keywords="timetable schedule google drive pdf">
+            <div class="card-top">
+              <span class="badge">Schedule</span>
+            </div>
+            <h3>Full Timetable PDF</h3>
+            <p>View the shared semester timetable document hosted on Google Drive.</p>
+            <div class="card-actions">
+              <a href="https://drive.google.com/file/d/1tBujPqeuj8Ui0qGdiboRKa9GwGtGh83J/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn">View PDF</a>
+            </div>
+          </article>
+
+          <article class="card searchable-card" data-keywords="python documentation coding practice">
+            <div class="card-top">
+              <span class="badge">Documentation</span>
+            </div>
+            <h3>Official Python Tutorial</h3>
+            <p>Step-by-step introduction to Python syntax, control flow, and data structures.</p>
+            <div class="card-actions">
+              <a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Open Python Docs</a>
+            </div>
+          </article>
+
+          <article class="card searchable-card" data-keywords="web html css mdn learning">
+            <div class="card-top">
+              <span class="badge">Documentation</span>
+            </div>
+            <h3>MDN Web Development</h3>
+            <p>Structured tutorials on HTML, CSS layout, accessibility, and web standards.</p>
+            <div class="card-actions">
+              <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Open MDN</a>
+            </div>
+          </article>
+
+          <article class="card searchable-card" data-keywords="sql dbms interactive practice">
+            <div class="card-top">
+              <span class="badge">Practice</span>
+            </div>
+            <h3>SQLBolt Interactive SQL</h3>
+            <p>Learn and test SQL queries directly in the browser with short lessons.</p>
+            <div class="card-actions">
+              <a href="https://sqlbolt.com/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Practice SQL</a>
+            </div>
+          </article>
+
+          <article class="card searchable-card" data-keywords="numpy pandas data science documentation">
+            <div class="card-top">
+              <span class="badge">Documentation</span>
+            </div>
+            <h3>pandas Getting Started</h3>
+            <p>Official user guides for DataFrames, filtering, cleaning, and aggregation.</p>
+            <div class="card-actions">
+              <a href="https://pandas.pydata.org/docs/getting_started/index.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Open pandas Docs</a>
+            </div>
+          </article>
+        </div>
+
+        <div id="subjectsEmpty" class="empty-state" hidden>
+          No matching resources found.
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Semester announcements">
+        <div class="panel-header">
+          <h2>Announcements Board</h2>
+        </div>
+        <ul class="notice-list">
+          <li class="notice-item">
+            <span class="badge badge-warning" style="width:fit-content;">Important</span>
+            <h3>Syllabus Progress Tracking</h3>
+            <p>Use the topic checkboxes on each subject page to keep track of completed units before exams.</p>
+          </li>
+          <li class="notice-item">
+            <span class="badge" style="width:fit-content;">Assignment</span>
+            <h3>Assignment &amp; Lab Updates</h3>
+            <p>Check the <a href="timetable.html" class="text-link">Weekly Timetable</a> for CIL101 and CIL102 lab timings.</p>
+          </li>
+          <li class="notice-item">
+            <span class="badge badge-success" style="width:fit-content;">Exam</span>
+            <h3>Exam Updates</h3>
+            <p>Review all four units across Python, Web Tech, Linux, Data Science, and Statistics.</p>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 BCA DCSA Club</span>
+    <span>Notes &bull; Timetable &bull; Study Resources</span>
+  </footer>
+
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+  <script src="script.js"></script>
+</body>
+</html>

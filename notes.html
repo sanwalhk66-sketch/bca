@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes &amp; Guides | BCA DCSA Club</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('bca-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Open sidebar menu" aria-expanded="false">☰</button>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">BCA</span>
+        <span>BCA DCSA Club</span>
+      </a>
+      <nav class="topnav" aria-label="Main website navigation">
+        <a href="index.html">Dashboard</a>
+        <a href="timetable.html">Timetable</a>
+        <a href="notes.html" class="active">Notes</a>
+        <a href="fee-structure.html">Fee Structure</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div class="search-box">
+        <span aria-hidden="true">🔍</span>
+        <input type="search" id="globalSearch" placeholder="Filter notes..." aria-label="Filter notes">
+      </div>
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="site-shell">
+    <aside class="sidebar" id="siteSidebar" aria-label="Portal navigation">
+      <div>
+        <div class="sidebar-group-title">Portal</div>
+        <ul class="sidebar-menu">
+          <li><a href="index.html"><span class="sidebar-link-main"><span>🏠</span><span>Dashboard</span></span></a></li>
+          <li><a href="timetable.html"><span class="sidebar-link-main"><span>📅</span><span>Weekly Timetable</span></span></a></li>
+          <li><a href="notes.html" class="active"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
+          <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
+          <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="sidebar-group-title">Semester 1 Subjects</div>
+        <ul class="sidebar-menu">
+          <li><a href="python.html"><span class="sidebar-link-main"><span>🐍</span><span>Python (CIL101)</span></span><span class="mini-pill" data-sidebar-progress="python">0%</span></a></li>
+          <li><a href="web-tech.html"><span class="sidebar-link-main"><span>🌐</span><span>Web Tech (CIL102)</span></span><span class="mini-pill" data-sidebar-progress="web-tech">0%</span></a></li>
+          <li><a href="linux.html"><span class="sidebar-link-main"><span>🐧</span><span>Linux &amp; Shell</span></span><span class="mini-pill" data-sidebar-progress="linux">0%</span></a></li>
+          <li><a href="datascience.html"><span class="sidebar-link-main"><span>📈</span><span>Data Science</span></span><span class="mini-pill" data-sidebar-progress="datascience">0%</span></a></li>
+          <li><a href="statistics.html"><span class="sidebar-link-main"><span>📐</span><span>Statistics</span></span><span class="mini-pill" data-sidebar-progress="statistics">0%</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div>
+        <div class="breadcrumb">
+          <a href="index.html">Dashboard</a>
+          <span>/</span>
+          <span>Notes &amp; Study Material</span>
+        </div>
+        <div class="page-header">
+          <div>
+            <h1>Notes &amp; Study Material</h1>
+            <p>Quick revision outlines, essential commands, and unit links across BCA subjects.</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="0ef5a6ae-782e-4b85-aa26-98efe213221a.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Open Reference PDF</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-bar" role="tablist" aria-label="Filter note categories">
+        <button type="button" class="tab-btn active" data-tab-target="all">All Topics</button>
+        <button type="button" class="tab-btn" data-tab-target="core">Semester 1 Core</button>
+        <button type="button" class="tab-btn" data-tab-target="reference">DBMS &amp; Data Structures</button>
+      </div>
+
+      <div class="card-grid">
+        <article class="card searchable-card note-section-card" data-category="core" data-keywords="computer fundamentals python binary algorithms">
+          <div class="card-top">
+            <span class="badge">B25-CIL-101</span>
+            <span class="card-meta">4 Units</span>
+          </div>
+          <h3>Computer Fundamentals &amp; Python</h3>
+          <ul class="note-detail-list">
+            <li>Number systems: binary, octal, decimal, hexadecimal conversions.</li>
+            <li>Logic gates (AND, OR, NOT, NAND, NOR, XOR) and truth tables.</li>
+            <li>Python control flow, functions, lists, tuples, sets, and dictionaries.</li>
+          </ul>
+          <pre class="code-snippet">def factorial(n):
+    return 1 if n &lt;= 1 else n * factorial(n - 1)</pre>
+          <div class="card-actions">
+            <a href="python.html" class="btn">Full Syllabus Checklist</a>
+          </div>
+        </article>
+
+        <article class="card searchable-card note-section-card" data-category="core" data-keywords="linux shell scripting bash permissions chmod">
+          <div class="card-top">
+            <span class="badge">Core Lab</span>
+            <span class="card-meta">4 Units</span>
+          </div>
+          <h3>Linux &amp; Shell Programming</h3>
+          <ul class="note-detail-list">
+            <li>Directory &amp; file management: <code>ls</code>, <code>cd</code>, <code>mkdir</code>, <code>cp</code>, <code>mv</code>, <code>rm</code>.</li>
+            <li>Permissions &amp; ownership: <code>chmod 755 script.sh</code>, <code>chown</code>, <code>chgrp</code>.</li>
+            <li>Process &amp; text utilities: <code>ps</code>, <code>top</code>, <code>kill</code>, <code>grep</code>, <code>find</code>.</li>
+          </ul>
+          <pre class="code-snippet">#!/bin/bash
+for file in *.txt; do
+  echo "Found: $file"
+done</pre>
+          <div class="card-actions">
+            <a href="linux.html" class="btn">Full Syllabus Checklist</a>
+          </div>
+        </article>
+
+        <article class="card searchable-card note-section-card" data-category="core" data-keywords="web technologies html css flexbox grid http">
+          <div class="card-top">
+            <span class="badge">B25-CIL-102</span>
+            <span class="card-meta">4 Units</span>
+          </div>
+          <h3>Web Technologies (HTML &amp; CSS)</h3>
+          <ul class="note-detail-list">
+            <li>Web foundations: IP, DNS, URL, HTTP/HTTPS, client-server model.</li>
+            <li>HTML forms, semantic elements, lists, and tables.</li>
+            <li>CSS Box Model (content, padding, border, margin), Flexbox, and Grid.</li>
+          </ul>
+          <div class="card-actions">
+            <a href="web-tech.html" class="btn">Full Syllabus Checklist</a>
+          </div>
+        </article>
+
+        <article class="card searchable-card note-section-card" data-category="core" data-keywords="data science numpy pandas dataframe statistics">
+          <div class="card-top">
+            <span class="badge">B25-CIL-102</span>
+            <span class="card-meta">4 Units</span>
+          </div>
+          <h3>Data Science &amp; Statistics</h3>
+          <ul class="note-detail-list">
+            <li>NumPy array slicing, broadcasting, aggregations, and linear algebra.</li>
+            <li>pandas DataFrames: loading CSVs, filtering, missing values, <code>groupby()</code>.</li>
+            <li>Statistics: mean, median, mode, standard deviation, correlation, regression.</li>
+          </ul>
+          <div class="card-actions">
+            <a href="datascience.html" class="btn">Data Science</a>
+            <a href="statistics.html" class="btn btn-outline">Statistics</a>
+          </div>
+        </article>
+
+        <article class="card searchable-card note-section-card" data-category="reference" data-keywords="database management dbms sql queries normalization">
+          <div class="card-top">
+            <span class="badge badge-warning">Reference</span>
+            <span class="card-meta">DBMS &amp; SQL</span>
+          </div>
+          <h3>Database Management (DBMS)</h3>
+          <ul class="note-detail-list">
+            <li>ER diagrams: entities, attributes, cardinality, primary &amp; foreign keys.</li>
+            <li>Normalization: 1NF, 2NF, 3NF, and BCNF.</li>
+            <li>SQL commands: <code>SELECT</code>, <code>JOIN</code>, <code>GROUP BY</code>, <code>HAVING</code>, ACID properties.</li>
+          </ul>
+          <pre class="code-snippet">SELECT dept, COUNT(*) AS total
+FROM students
+GROUP BY dept;</pre>
+          <div class="card-actions">
+            <a href="https://sqlbolt.com/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Practice SQL on SQLBolt</a>
+          </div>
+        </article>
+
+        <article class="card searchable-card note-section-card" data-category="reference" data-keywords="data structures arrays stacks queues trees sorting">
+          <div class="card-top">
+            <span class="badge badge-warning">Reference</span>
+            <span class="card-meta">Algorithms</span>
+          </div>
+          <h3>Data Structures</h3>
+          <ul class="note-detail-list">
+            <li>Linear structures: Arrays, Linked Lists, Stacks (LIFO), Queues (FIFO).</li>
+            <li>Non-linear structures: Binary Trees, BST traversals (Inorder, Preorder, Postorder).</li>
+            <li>Searching &amp; Sorting: Binary Search, Merge Sort, Quick Sort, Big-O complexity.</li>
+          </ul>
+          <div class="card-actions">
+            <a href="python.html" class="btn btn-outline">Python Data Structures</a>
+          </div>
+        </article>
+      </div>
+
+      <div id="subjectsEmpty" class="empty-state" hidden>
+        No notes match your filter. Try a different keyword.
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 BCA DCSA Club</span>
+    <span>Notes &bull; Timetable &bull; Study Resources</span>
+  </footer>
+
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+  <script src="script.js"></script>
+</body>
+</html>

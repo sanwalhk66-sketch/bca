@@ -3,63 +3,171 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Statistics Notes - BCA First Semester</title>
+  <title>Statistics Syllabus &amp; Notes | BCA DCSA Club</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('bca-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
-
 <body>
 
-  <h1>Introduction to Statistics</h1>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Open sidebar menu" aria-expanded="false">☰</button>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">BCA</span>
+        <span>BCA DCSA Club</span>
+      </a>
+      <nav class="topnav" aria-label="Main website navigation">
+        <a href="index.html">Dashboard</a>
+        <a href="timetable.html">Timetable</a>
+        <a href="notes.html">Notes</a>
+        <a href="fee-structure.html">Fee Structure</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+    </div>
 
-  <p>
-    BCA First Semester — Introduction to Statistics
-  </p>
+    <div class="topbar-right">
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
 
-  <h2>Unit 1: Basics of Statistics</h2>
-  <ul>
-    <li>Definition, scope and importance of statistics</li>
-    <li>Descriptive and inferential statistics</li>
-    <li>Qualitative and quantitative data</li>
-    <li>Discrete and continuous data</li>
-    <li>Levels of measurement</li>
-    <li>Data collection and sampling techniques</li>
-    <li>Frequency distribution and tabulation</li>
-  </ul>
+  <div class="site-shell">
+    <aside class="sidebar" id="siteSidebar" aria-label="Portal navigation">
+      <div>
+        <div class="sidebar-group-title">Portal</div>
+        <ul class="sidebar-menu">
+          <li><a href="index.html"><span class="sidebar-link-main"><span>🏠</span><span>Dashboard</span></span></a></li>
+          <li><a href="timetable.html"><span class="sidebar-link-main"><span>📅</span><span>Weekly Timetable</span></span></a></li>
+          <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
+          <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
+          <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+        </ul>
+      </div>
 
-  <h2>Unit 2: Measures of Central Tendency</h2>
-  <ul>
-    <li>Mean</li>
-    <li>Weighted mean</li>
-    <li>Median</li>
-    <li>Mode</li>
-    <li>Grouped and ungrouped data</li>
-    <li>Comparison of mean, median and mode</li>
-  </ul>
+      <div>
+        <div class="sidebar-group-title">Semester 1 Subjects</div>
+        <ul class="sidebar-menu">
+          <li><a href="python.html"><span class="sidebar-link-main"><span>🐍</span><span>Python (CIL101)</span></span><span class="mini-pill" data-sidebar-progress="python">0%</span></a></li>
+          <li><a href="web-tech.html"><span class="sidebar-link-main"><span>🌐</span><span>Web Tech (CIL102)</span></span><span class="mini-pill" data-sidebar-progress="web-tech">0%</span></a></li>
+          <li><a href="linux.html"><span class="sidebar-link-main"><span>🐧</span><span>Linux &amp; Shell</span></span><span class="mini-pill" data-sidebar-progress="linux">0%</span></a></li>
+          <li><a href="datascience.html"><span class="sidebar-link-main"><span>📈</span><span>Data Science</span></span><span class="mini-pill" data-sidebar-progress="datascience">0%</span></a></li>
+          <li><a href="statistics.html" class="active"><span class="sidebar-link-main"><span>📐</span><span>Statistics</span></span><span class="mini-pill" data-sidebar-progress="statistics">0%</span></a></li>
+        </ul>
+      </div>
+    </aside>
 
-  <h2>Unit 3: Dispersion and Skewness</h2>
-  <ul>
-    <li>Range</li>
-    <li>Quartile deviation</li>
-    <li>Mean deviation</li>
-    <li>Standard deviation</li>
-    <li>Coefficient of variation</li>
-    <li>Positive and negative skewness</li>
-    <li>Karl Pearson's method</li>
-    <li>Bowley's method</li>
-  </ul>
+    <main class="main-area" data-subject-key="statistics">
+      <div>
+        <div class="breadcrumb">
+          <a href="index.html">Dashboard</a>
+          <span>/</span>
+          <span>Subjects</span>
+          <span>/</span>
+          <span>Statistics</span>
+        </div>
+        <div class="page-header">
+          <div>
+            <h1>Introduction to Statistics</h1>
+            <p>BCA First Semester &bull; Introduction to Statistics &bull; 4 Units</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="notes.html" class="btn btn-outline">Quick Notes</a>
+          </div>
+        </div>
+      </div>
 
-  <h2>Unit 4: Correlation, Regression and Probability</h2>
-  <ul>
-    <li>Positive, negative and zero correlation</li>
-    <li>Karl Pearson's correlation coefficient</li>
-    <li>Spearman's rank correlation</li>
-    <li>Linear regression</li>
-    <li>Regression lines</li>
-    <li>Random experiments and events</li>
-    <li>Sample space</li>
-    <li>Addition and multiplication rules of probability</li>
-    <li>Conditional probability</li>
-  </ul>
+      <section class="progress-panel" aria-label="Syllabus progress">
+        <div class="progress-header">
+          <h2>Study Progress</h2>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="progressText" class="card-meta">0 of 30 topics covered (0%)</span>
+            <button type="button" class="btn btn-outline" id="resetProgressBtn" style="padding:5px 10px;font-size:0.8rem;">Reset</button>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </section>
 
+      <section class="units-grid">
+        <article class="unit-card">
+          <h2>Unit 1: Basics of Statistics</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-1"><span>Definition, scope and importance of statistics</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-2"><span>Descriptive and inferential statistics</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-3"><span>Qualitative and quantitative data</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-4"><span>Discrete and continuous data</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-5"><span>Levels of measurement</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-6"><span>Data collection and sampling techniques</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-7"><span>Frequency distribution and tabulation</span></label></li>
+          </ul>
+        </article>
+
+        <article class="unit-card">
+          <h2>Unit 2: Measures of Central Tendency</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-1"><span>Mean</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-2"><span>Weighted mean</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-3"><span>Median</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-4"><span>Mode</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-5"><span>Grouped and ungrouped data</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-6"><span>Comparison of mean, median and mode</span></label></li>
+          </ul>
+        </article>
+
+        <article class="unit-card">
+          <h2>Unit 3: Dispersion and Skewness</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-1"><span>Range</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-2"><span>Quartile deviation</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-3"><span>Mean deviation</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-4"><span>Standard deviation</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-5"><span>Coefficient of variation</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-6"><span>Positive and negative skewness</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-7"><span>Karl Pearson's method</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-8"><span>Bowley's method</span></label></li>
+          </ul>
+        </article>
+
+        <article class="unit-card">
+          <h2>Unit 4: Correlation, Regression and Probability</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-1"><span>Positive, negative and zero correlation</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-2"><span>Karl Pearson's correlation coefficient</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-3"><span>Spearman's rank correlation</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-4"><span>Linear regression</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-5"><span>Regression lines</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-6"><span>Random experiments and events</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-7"><span>Sample space</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-8"><span>Addition and multiplication rules of probability</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-9"><span>Conditional probability</span></label></li>
+          </ul>
+        </article>
+      </section>
+
+      <nav class="subject-pager" aria-label="Subject pager">
+        <a href="datascience.html" class="btn btn-outline">← Previous: Data Science</a>
+        <a href="index.html" class="btn">Back to Dashboard →</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 BCA DCSA Club</span>
+    <span>Notes &bull; Timetable &bull; Study Resources</span>
+  </footer>
+
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+  <script src="script.js"></script>
 </body>
 </html>

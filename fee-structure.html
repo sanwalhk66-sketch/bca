@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fee Structure 2026–27 | BCA DCSA Club</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('bca-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Open sidebar menu" aria-expanded="false">☰</button>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">BCA</span>
+        <span>BCA DCSA Club</span>
+      </a>
+      <nav class="topnav" aria-label="Main website navigation">
+        <a href="index.html">Dashboard</a>
+        <a href="timetable.html">Timetable</a>
+        <a href="notes.html">Notes</a>
+        <a href="fee-structure.html" class="active">Fee Structure</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div class="search-box">
+        <span aria-hidden="true">🔍</span>
+        <input type="search" id="feeSearch" placeholder="Search courses..." aria-label="Search courses in fee table">
+      </div>
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="site-shell">
+    <aside class="sidebar" id="siteSidebar" aria-label="Portal navigation">
+      <div>
+        <div class="sidebar-group-title">Portal</div>
+        <ul class="sidebar-menu">
+          <li><a href="index.html"><span class="sidebar-link-main"><span>🏠</span><span>Dashboard</span></span></a></li>
+          <li><a href="timetable.html"><span class="sidebar-link-main"><span>📅</span><span>Weekly Timetable</span></span></a></li>
+          <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
+          <li><a href="fee-structure.html" class="active"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
+          <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="sidebar-group-title">Semester 1 Subjects</div>
+        <ul class="sidebar-menu">
+          <li><a href="python.html"><span class="sidebar-link-main"><span>🐍</span><span>Python (CIL101)</span></span><span class="mini-pill" data-sidebar-progress="python">0%</span></a></li>
+          <li><a href="web-tech.html"><span class="sidebar-link-main"><span>🌐</span><span>Web Tech (CIL102)</span></span><span class="mini-pill" data-sidebar-progress="web-tech">0%</span></a></li>
+          <li><a href="linux.html"><span class="sidebar-link-main"><span>🐧</span><span>Linux &amp; Shell</span></span><span class="mini-pill" data-sidebar-progress="linux">0%</span></a></li>
+          <li><a href="datascience.html"><span class="sidebar-link-main"><span>📈</span><span>Data Science</span></span><span class="mini-pill" data-sidebar-progress="datascience">0%</span></a></li>
+          <li><a href="statistics.html"><span class="sidebar-link-main"><span>📐</span><span>Statistics</span></span><span class="mini-pill" data-sidebar-progress="statistics">0%</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div>
+        <div class="breadcrumb">
+          <a href="index.html">Dashboard</a>
+          <span>/</span>
+          <span>Fee Structure (Session 2026–27)</span>
+        </div>
+        <div class="page-header">
+          <div>
+            <h1>Fee Structure — Session 2026–27</h1>
+            <p>Tuition Fee &amp; Other Funds/Fee to be charged from the students of the University Teaching Departments/Institutes at the time of admissions.</p>
+          </div>
+          <div class="page-header-actions">
+            <span class="badge">Self Financing &amp; Budgeted Courses</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BCA Fee Highlight -->
+      <section aria-label="BCA course fee summary">
+        <div class="panel-header" style="margin-bottom:12px;">
+          <h2>BCA (Industry Linked) under AEDP — Fee Breakdown</h2>
+          <span class="badge badge-success">Sr. No. 13 • Self Financing</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">1st Semester Tuition Fee (a)</div>
+            <div class="kpi-value">₹25,000</div>
+            <div class="kpi-sub">Payable at time of admission</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">1st Sem. Other Funds &amp; Fees (b)</div>
+            <div class="kpi-value">₹10,000</div>
+            <div class="kpi-sub">1st Sem Total (a + b): <strong>₹35,000</strong></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">2nd Semester Tuition Fee (d)</div>
+            <div class="kpi-value">₹25,000</div>
+            <div class="kpi-sub">Second semester installment</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Total Annual Fee (1st &amp; 2nd Sem.)</div>
+            <div class="kpi-value">₹60,000</div>
+            <div class="kpi-sub">Per annum (c + d)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Budgeted Courses -->
+      <section class="panel" aria-label="Budgeted courses fee table">
+        <div class="panel-header">
+          <h2>Budgeted Courses</h2>
+          <span class="card-meta">1 Course</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Sr. No.</th>
+                <th>Name of Course</th>
+                <th>Tuition Fees of 1st Year</th>
+                <th>Other Funds and Fees</th>
+                <th>Total Fee</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="fee-row">
+                <td class="time-col">1.</td>
+                <td>Master of Performing Arts (M.P.A.) 5 Year Integrated Course</td>
+                <td>₹5,362</td>
+                <td>₹6,938</td>
+                <td><strong>₹12,300</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Self Financing Courses -->
+      <section class="panel" aria-label="Self financing courses fee table">
+        <div class="panel-header">
+          <h2>Self Financing Courses (2026–27)</h2>
+          <div class="tab-bar" style="border-bottom:none;padding-bottom:0;" role="tablist" aria-label="Filter fee rows">
+            <button type="button" class="tab-btn active" data-fee-filter="all">All (20)</button>
+            <button type="button" class="tab-btn" data-fee-filter="aedp">AEDP Courses</button>
+            <button type="button" class="tab-btn" data-fee-filter="bca">BCA Only</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table" id="selfFinancingTable">
+            <thead>
+              <tr>
+                <th>Sr. No.</th>
+                <th>Name of Course</th>
+                <th>1st Sem. Tuition Fee (a)</th>
+                <th>1st Sem. Other Funds &amp; Fees (b)</th>
+                <th>Total Fees of 1st Sem. (c = a+b)</th>
+                <th>Tuition Fee of 2nd Sem. (d)</th>
+                <th>Total Annual Fees (e = c+d)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="fee-row" data-fee-group="general">
+                <td class="time-col">1.</td>
+                <td>B.A. LL.B. (Hons.) 5 Year Integrated Programme</td>
+                <td>₹43,652</td>
+                <td>₹14,934</td>
+                <td>₹58,586</td>
+                <td>₹43,651</td>
+                <td><strong>₹1,02,237</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="general">
+                <td class="time-col">2.</td>
+                <td>Bachelor of Business Administration (Hons.)</td>
+                <td>₹31,000</td>
+                <td>₹12,348</td>
+                <td>₹43,348</td>
+                <td>₹31,000</td>
+                <td><strong>₹74,348</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="general">
+                <td class="time-col">3.</td>
+                <td>MBA (Five Year Integrated Practice Oriented Programme)</td>
+                <td>28,687/- (1st, 2nd &amp; 3rd Yr)<br>33,687/- (4th &amp; 5th Yr)</td>
+                <td>₹16,974</td>
+                <td>₹45,661</td>
+                <td>28,687/- (1st, 2nd &amp; 3rd Yr)<br>33,687/- (4th &amp; 5th Yr)</td>
+                <td><strong>₹74,348</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="general">
+                <td class="time-col">4.</td>
+                <td>B.A. Journalism &amp; Mass Communication</td>
+                <td>₹17,857</td>
+                <td>₹7,683</td>
+                <td>₹25,540</td>
+                <td>₹17,856</td>
+                <td><strong>₹43,396</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="general">
+                <td class="time-col">5.</td>
+                <td>B.Sc. Printing &amp; Packaging Technology</td>
+                <td>₹19,914</td>
+                <td>₹11,138</td>
+                <td>₹31,052</td>
+                <td>₹19,914</td>
+                <td><strong>₹50,966</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="general">
+                <td class="time-col">6.</td>
+                <td>B.Sc. Graphics &amp; Animation</td>
+                <td>₹22,393</td>
+                <td>₹10,328</td>
+                <td>₹32,721</td>
+                <td>₹22,392</td>
+                <td><strong>₹55,113</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="general">
+                <td class="time-col">7.</td>
+                <td>B.Sc. Multimedia</td>
+                <td>₹21,777</td>
+                <td>₹9,838</td>
+                <td>₹31,615</td>
+                <td>₹21,777</td>
+                <td><strong>₹53,392</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="general">
+                <td class="time-col">8.</td>
+                <td>Bachelor of Fine Arts (BFA)</td>
+                <td>₹20,770</td>
+                <td>₹9,824</td>
+                <td>₹30,594</td>
+                <td>₹20,770</td>
+                <td><strong>₹51,364</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="general">
+                <td class="time-col">9.</td>
+                <td>Bachelor of Hotel Management &amp; Catering Technology (BHM&amp;CT)</td>
+                <td>₹19,118</td>
+                <td>₹36,074</td>
+                <td>₹55,192</td>
+                <td>₹19,117</td>
+                <td><strong>₹74,309</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="general">
+                <td class="time-col">10.</td>
+                <td>Integrated Teacher Education Programme (ITEP) B.A.B.Ed., B.Sc.B.Ed., B.Com.B.Ed.**</td>
+                <td>₹23,000</td>
+                <td>7,505*</td>
+                <td>₹30,505</td>
+                <td>₹0</td>
+                <td><strong>₹30,505</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="general">
+                <td class="time-col">11.</td>
+                <td>M.Tech Applied Geology (5 Year Integrated Programme)</td>
+                <td>₹22,315</td>
+                <td>₹10,838</td>
+                <td>₹33,153</td>
+                <td>₹22,315</td>
+                <td><strong>₹55,468</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="aedp">
+                <td class="time-col">12.</td>
+                <td>B.Com. (Professional) under AEDP</td>
+                <td>₹25,000</td>
+                <td>₹10,000</td>
+                <td>₹35,000</td>
+                <td>₹25,000</td>
+                <td><strong>₹60,000</strong></td>
+              </tr>
+              <tr class="fee-row highlight-row" data-fee-group="aedp bca">
+                <td class="time-col">13.</td>
+                <td><strong>BCA (Industry Linked) under AEDP</strong> <span class="badge badge-success" style="margin-left:6px;">Your Course</span></td>
+                <td>₹25,000</td>
+                <td>₹10,000</td>
+                <td>₹35,000</td>
+                <td>₹25,000</td>
+                <td><strong>₹60,000</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="aedp">
+                <td class="time-col">14.</td>
+                <td>BMS (Bachelor of Management Studies) (Event Management) under AEDP</td>
+                <td>₹25,000</td>
+                <td>₹10,000</td>
+                <td>₹35,000</td>
+                <td>₹25,000</td>
+                <td><strong>₹60,000</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="aedp">
+                <td class="time-col">15.</td>
+                <td>B.Sc. (Semiconductor Electronics &amp; Information Technology) under AEDP</td>
+                <td>₹20,000/-</td>
+                <td>₹10,000/-</td>
+                <td>₹30,000/-</td>
+                <td>₹20,000/-</td>
+                <td><strong>₹50,000/-</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="aedp">
+                <td class="time-col">16.</td>
+                <td>Bachelor of Vocation in Environmental Science and Sustainability (B.Voc. ESS) (Industry-Linked) under AEDP</td>
+                <td>₹20,000/-</td>
+                <td>₹10,000/-</td>
+                <td>₹30,000/-</td>
+                <td>₹20,000/-</td>
+                <td><strong>₹50,000/-</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="aedp">
+                <td class="time-col">17.</td>
+                <td>B.Sc. (Data Science) under AEDP</td>
+                <td>₹20,000/-</td>
+                <td>₹10,000/-</td>
+                <td>₹30,000/-</td>
+                <td>₹20,000/-</td>
+                <td><strong>₹50,000/-</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="aedp">
+                <td class="time-col">18.</td>
+                <td>B.Sc. (Geology Professional) under AEDP</td>
+                <td>₹20,000/-</td>
+                <td>₹10,000/-</td>
+                <td>₹30,000/-</td>
+                <td>₹20,000/-</td>
+                <td><strong>₹50,000/-</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="aedp">
+                <td class="time-col">19.</td>
+                <td>B.Voc. (Industrial Biochemistry) under AEDP</td>
+                <td>₹20,000/-</td>
+                <td>₹10,000/-</td>
+                <td>₹30,000/-</td>
+                <td>₹20,000/-</td>
+                <td><strong>₹50,000/-</strong></td>
+              </tr>
+              <tr class="fee-row" data-fee-group="aedp">
+                <td class="time-col">20.</td>
+                <td>B.A. Business &amp; Economic Analytics under AEDP</td>
+                <td>₹20,000/-</td>
+                <td>₹10,000/-</td>
+                <td>₹30,000/-</td>
+                <td>₹20,000/-</td>
+                <td><strong>₹50,000/-</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="feeEmpty" class="empty-state" hidden style="margin-top:14px;">
+          No matching courses found in the fee structure table.
+        </div>
+
+        <ul class="notice-list" style="margin-top:18px;">
+          <li class="notice-item">
+            <p><strong>Note:</strong> Fee/Funds, if revised later on, will be charged from the admitted students.</p>
+          </li>
+          <li class="notice-item">
+            <p><strong>*</strong> Subject to change with GIS Premium.</p>
+          </li>
+          <li class="notice-item">
+            <p><strong>**</strong> Fee of practicals of core subjects in ITEP Programme will be charged @ Rs. 50 per subject per semester at the time of subject selection after admission.</p>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 BCA DCSA Club</span>
+    <span>Notes &bull; Timetable &bull; Fee Structure &bull; Study Resources</span>
+  </footer>
+
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+  <script src="script.js"></script>
+</body>
+</html>

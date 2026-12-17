@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timetable | BCA DCSA Club</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('bca-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Open sidebar menu" aria-expanded="false">☰</button>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">BCA</span>
+        <span>BCA DCSA Club</span>
+      </a>
+      <nav class="topnav" aria-label="Main website navigation">
+        <a href="index.html">Dashboard</a>
+        <a href="timetable.html" class="active">Timetable</a>
+        <a href="notes.html">Notes</a>
+        <a href="fee-structure.html">Fee Structure</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="site-shell">
+    <aside class="sidebar" id="siteSidebar" aria-label="Portal navigation">
+      <div>
+        <div class="sidebar-group-title">Portal</div>
+        <ul class="sidebar-menu">
+          <li><a href="index.html"><span class="sidebar-link-main"><span>🏠</span><span>Dashboard</span></span></a></li>
+          <li><a href="timetable.html" class="active"><span class="sidebar-link-main"><span>📅</span><span>Weekly Timetable</span></span></a></li>
+          <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
+          <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
+          <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="sidebar-group-title">Semester 1 Subjects</div>
+        <ul class="sidebar-menu">
+          <li><a href="python.html"><span class="sidebar-link-main"><span>🐍</span><span>Python (CIL101)</span></span><span class="mini-pill" data-sidebar-progress="python">0%</span></a></li>
+          <li><a href="web-tech.html"><span class="sidebar-link-main"><span>🌐</span><span>Web Tech (CIL102)</span></span><span class="mini-pill" data-sidebar-progress="web-tech">0%</span></a></li>
+          <li><a href="linux.html"><span class="sidebar-link-main"><span>🐧</span><span>Linux &amp; Shell</span></span><span class="mini-pill" data-sidebar-progress="linux">0%</span></a></li>
+          <li><a href="datascience.html"><span class="sidebar-link-main"><span>📈</span><span>Data Science</span></span><span class="mini-pill" data-sidebar-progress="datascience">0%</span></a></li>
+          <li><a href="statistics.html"><span class="sidebar-link-main"><span>📐</span><span>Statistics</span></span><span class="mini-pill" data-sidebar-progress="statistics">0%</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div>
+        <div class="breadcrumb">
+          <a href="index.html">Dashboard</a>
+          <span>/</span>
+          <span>Weekly Timetable</span>
+        </div>
+        <div class="page-header">
+          <div>
+            <h1>Weekly Timetable</h1>
+            <p>Current class schedule — update this section when a new weekly timetable is issued.</p>
+          </div>
+          <div class="page-header-actions">
+            <a
+              href="https://drive.google.com/file/d/1tBujPqeuj8Ui0qGdiboRKa9GwGtGh83J/view?usp=sharing"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn"
+            >
+              View Full Timetable PDF
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <section class="panel" aria-label="Full weekly timetable">
+        <div class="panel-header">
+          <h2>Monday – Friday Schedule</h2>
+          <span class="card-meta" id="todayLabel">Current week</span>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table centered" id="timetableTable">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th data-day="1">Monday</th>
+                <th data-day="2">Tuesday</th>
+                <th data-day="3">Wednesday</th>
+                <th data-day="4">Thursday</th>
+                <th data-day="5">Friday</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="time-col">9:00–10:00</td>
+                <td data-day="1">BCA 1st</td>
+                <td data-day="2">BCA 1st</td>
+                <td data-day="3">BCA 1st</td>
+                <td data-day="4">BCA 1st</td>
+                <td data-day="5">BCA 1st</td>
+              </tr>
+              <tr>
+                <td class="time-col">10:00–11:00</td>
+                <td data-day="1">CIL101</td>
+                <td data-day="2">CIL101</td>
+                <td data-day="3">CIL101</td>
+                <td data-day="4">CIL101</td>
+                <td data-day="5">CIL101</td>
+              </tr>
+              <tr>
+                <td class="time-col">11:00–12:00</td>
+                <td data-day="1">CIL102</td>
+                <td data-day="2">CIL102</td>
+                <td data-day="3">CIL102</td>
+                <td data-day="4">CIL102</td>
+                <td data-day="5">CIL102</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Course code reference">
+        <div class="panel-header">
+          <h2>Course Code Key</h2>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Slot Code</th>
+                <th>Subject</th>
+                <th>Syllabus Page</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="time-col">CIL101 / B25-CIL-101</td>
+                <td>Computer Fundamentals &amp; Problem Solving using Python</td>
+                <td><a href="python.html" class="text-link">Open Python Syllabus →</a></td>
+              </tr>
+              <tr>
+                <td class="time-col">CIL102 / B25-CIL-102</td>
+                <td>Introduction to Web Technologies / Introduction to Data Science</td>
+                <td>
+                  <a href="web-tech.html" class="text-link">Web Tech →</a> &nbsp;|&nbsp;
+                  <a href="datascience.html" class="text-link">Data Science →</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 BCA DCSA Club</span>
+    <span>Notes &bull; Timetable &bull; Study Resources</span>
+  </footer>
+
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+  <script src="script.js"></script>
+</body>
+</html>

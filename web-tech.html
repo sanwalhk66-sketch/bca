@@ -3,62 +3,170 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Web Technologies Notes - BCA First Semester</title>
+  <title>Web Technologies Syllabus &amp; Notes | BCA DCSA Club</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('bca-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
-
 <body>
 
-  <h1>Introduction to Web Technologies</h1>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Open sidebar menu" aria-expanded="false">☰</button>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">BCA</span>
+        <span>BCA DCSA Club</span>
+      </a>
+      <nav class="topnav" aria-label="Main website navigation">
+        <a href="index.html">Dashboard</a>
+        <a href="timetable.html">Timetable</a>
+        <a href="notes.html">Notes</a>
+        <a href="fee-structure.html">Fee Structure</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+    </div>
 
-  <p>
-    BCA First Semester — Course Code: B25-CIL-102
-  </p>
+    <div class="topbar-right">
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
 
-  <h2>Unit 1: Internet and Web Fundamentals</h2>
-  <ul>
-    <li>History and evolution of the World Wide Web</li>
-    <li>Internet technologies</li>
-    <li>IP address, DNS, URL</li>
-    <li>HTTP and HTTPS</li>
-    <li>FTP</li>
-    <li>Internet, Intranet and Extranet</li>
-    <li>Web servers and hosting</li>
-    <li>Client-server model</li>
-  </ul>
+  <div class="site-shell">
+    <aside class="sidebar" id="siteSidebar" aria-label="Portal navigation">
+      <div>
+        <div class="sidebar-group-title">Portal</div>
+        <ul class="sidebar-menu">
+          <li><a href="index.html"><span class="sidebar-link-main"><span>🏠</span><span>Dashboard</span></span></a></li>
+          <li><a href="timetable.html"><span class="sidebar-link-main"><span>📅</span><span>Weekly Timetable</span></span></a></li>
+          <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
+          <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
+          <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+        </ul>
+      </div>
 
-  <h2>Unit 2: HTML</h2>
-  <ul>
-    <li>Structure of an HTML document</li>
-    <li>Headings and paragraphs</li>
-    <li>Text formatting</li>
-    <li>Links and images</li>
-    <li>Lists</li>
-    <li>Tables</li>
-    <li>HTML forms</li>
-    <li>Input fields, buttons, checkboxes and radio buttons</li>
-  </ul>
+      <div>
+        <div class="sidebar-group-title">Semester 1 Subjects</div>
+        <ul class="sidebar-menu">
+          <li><a href="python.html"><span class="sidebar-link-main"><span>🐍</span><span>Python (CIL101)</span></span><span class="mini-pill" data-sidebar-progress="python">0%</span></a></li>
+          <li><a href="web-tech.html" class="active"><span class="sidebar-link-main"><span>🌐</span><span>Web Tech (CIL102)</span></span><span class="mini-pill" data-sidebar-progress="web-tech">0%</span></a></li>
+          <li><a href="linux.html"><span class="sidebar-link-main"><span>🐧</span><span>Linux &amp; Shell</span></span><span class="mini-pill" data-sidebar-progress="linux">0%</span></a></li>
+          <li><a href="datascience.html"><span class="sidebar-link-main"><span>📈</span><span>Data Science</span></span><span class="mini-pill" data-sidebar-progress="datascience">0%</span></a></li>
+          <li><a href="statistics.html"><span class="sidebar-link-main"><span>📐</span><span>Statistics</span></span><span class="mini-pill" data-sidebar-progress="statistics">0%</span></a></li>
+        </ul>
+      </div>
+    </aside>
 
-  <h2>Unit 3: CSS</h2>
-  <ul>
-    <li>Inline, internal and external CSS</li>
-    <li>CSS selectors, properties and values</li>
-    <li>Colors and fonts</li>
-    <li>Borders and backgrounds</li>
-    <li>Margins and padding</li>
-    <li>CSS box model</li>
-    <li>Flexbox and Grid</li>
-  </ul>
+    <main class="main-area" data-subject-key="web-tech">
+      <div>
+        <div class="breadcrumb">
+          <a href="index.html">Dashboard</a>
+          <span>/</span>
+          <span>Subjects</span>
+          <span>/</span>
+          <span>Web Technologies (B25-CIL-102)</span>
+        </div>
+        <div class="page-header">
+          <div>
+            <h1>Introduction to Web Technologies</h1>
+            <p>BCA First Semester &bull; Course Code: B25-CIL-102 &bull; 4 Units</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="notes.html" class="btn btn-outline">Quick Notes</a>
+          </div>
+        </div>
+      </div>
 
-  <h2>Unit 4: Website Development</h2>
-  <ul>
-    <li>Website folder structure</li>
-    <li>Linking multiple HTML pages</li>
-    <li>Responsive design</li>
-    <li>Publishing a static website</li>
-    <li>Web accessibility</li>
-    <li>Web development workflow</li>
-  </ul>
+      <section class="progress-panel" aria-label="Syllabus progress">
+        <div class="progress-header">
+          <h2>Study Progress</h2>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="progressText" class="card-meta">0 of 29 topics covered (0%)</span>
+            <button type="button" class="btn btn-outline" id="resetProgressBtn" style="padding:5px 10px;font-size:0.8rem;">Reset</button>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </section>
 
+      <section class="units-grid">
+        <article class="unit-card">
+          <h2>Unit 1: Internet and Web Fundamentals</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-1"><span>History and evolution of the World Wide Web</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-2"><span>Internet technologies</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-3"><span>IP address, DNS, URL</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-4"><span>HTTP and HTTPS</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-5"><span>FTP</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-6"><span>Internet, Intranet and Extranet</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-7"><span>Web servers and hosting</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-8"><span>Client-server model</span></label></li>
+          </ul>
+        </article>
+
+        <article class="unit-card">
+          <h2>Unit 2: HTML</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-1"><span>Structure of an HTML document</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-2"><span>Headings and paragraphs</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-3"><span>Text formatting</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-4"><span>Links and images</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-5"><span>Lists</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-6"><span>Tables</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-7"><span>HTML forms</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-8"><span>Input fields, buttons, checkboxes and radio buttons</span></label></li>
+          </ul>
+        </article>
+
+        <article class="unit-card">
+          <h2>Unit 3: CSS</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-1"><span>Inline, internal and external CSS</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-2"><span>CSS selectors, properties and values</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-3"><span>Colors and fonts</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-4"><span>Borders and backgrounds</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-5"><span>Margins and padding</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-6"><span>CSS box model</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-7"><span>Flexbox and Grid</span></label></li>
+          </ul>
+        </article>
+
+        <article class="unit-card">
+          <h2>Unit 4: Website Development</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-1"><span>Website folder structure</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-2"><span>Linking multiple HTML pages</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-3"><span>Responsive design</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-4"><span>Publishing a static website</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-5"><span>Web accessibility</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-6"><span>Web development workflow</span></label></li>
+          </ul>
+        </article>
+      </section>
+
+      <nav class="subject-pager" aria-label="Subject pager">
+        <a href="python.html" class="btn btn-outline">← Previous: Python</a>
+        <a href="linux.html" class="btn">Next: Linux &amp; Shell →</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 BCA DCSA Club</span>
+    <span>Notes &bull; Timetable &bull; Study Resources</span>
+  </footer>
+
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+  <script src="script.js"></script>
 </body>
 </html>

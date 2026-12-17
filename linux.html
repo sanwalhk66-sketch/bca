@@ -3,63 +3,171 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Linux and Shell Programming Notes</title>
+  <title>Linux &amp; Shell Programming | BCA DCSA Club</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('bca-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
-
 <body>
 
-  <h1>Linux and Shell Programming</h1>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Open sidebar menu" aria-expanded="false">☰</button>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">BCA</span>
+        <span>BCA DCSA Club</span>
+      </a>
+      <nav class="topnav" aria-label="Main website navigation">
+        <a href="index.html">Dashboard</a>
+        <a href="timetable.html">Timetable</a>
+        <a href="notes.html">Notes</a>
+        <a href="fee-structure.html">Fee Structure</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+    </div>
 
-  <p>
-    BCA First Semester — Linux and Shell Programming
-  </p>
+    <div class="topbar-right">
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
 
-  <h2>Unit 1: Linux Fundamentals</h2>
-  <ul>
-    <li>Introduction and features of Linux</li>
-    <li>Linux architecture and kernel</li>
-    <li>Linux distributions and shells</li>
-    <li>Linux file system hierarchy</li>
-    <li>Basic Linux commands</li>
-    <li>Text editors: vi and gedit</li>
-    <li>Root, regular and guest users</li>
-  </ul>
+  <div class="site-shell">
+    <aside class="sidebar" id="siteSidebar" aria-label="Portal navigation">
+      <div>
+        <div class="sidebar-group-title">Portal</div>
+        <ul class="sidebar-menu">
+          <li><a href="index.html"><span class="sidebar-link-main"><span>🏠</span><span>Dashboard</span></span></a></li>
+          <li><a href="timetable.html"><span class="sidebar-link-main"><span>📅</span><span>Weekly Timetable</span></span></a></li>
+          <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
+          <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
+          <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+        </ul>
+      </div>
 
-  <h2>Unit 2: Files, Directories and Permissions</h2>
-  <ul>
-    <li>Creating and managing files and directories</li>
-    <li>ls, cd, mkdir, rmdir, touch, cp, mv, rm and cat</li>
-    <li>File viewing commands</li>
-    <li>File permissions and ownership</li>
-    <li>chmod, chown and chgrp</li>
-    <li>Compression and archiving</li>
-    <li>Paths, wildcards, filters and redirection</li>
-    <li>find and grep commands</li>
-  </ul>
+      <div>
+        <div class="sidebar-group-title">Semester 1 Subjects</div>
+        <ul class="sidebar-menu">
+          <li><a href="python.html"><span class="sidebar-link-main"><span>🐍</span><span>Python (CIL101)</span></span><span class="mini-pill" data-sidebar-progress="python">0%</span></a></li>
+          <li><a href="web-tech.html"><span class="sidebar-link-main"><span>🌐</span><span>Web Tech (CIL102)</span></span><span class="mini-pill" data-sidebar-progress="web-tech">0%</span></a></li>
+          <li><a href="linux.html" class="active"><span class="sidebar-link-main"><span>🐧</span><span>Linux &amp; Shell</span></span><span class="mini-pill" data-sidebar-progress="linux">0%</span></a></li>
+          <li><a href="datascience.html"><span class="sidebar-link-main"><span>📈</span><span>Data Science</span></span><span class="mini-pill" data-sidebar-progress="datascience">0%</span></a></li>
+          <li><a href="statistics.html"><span class="sidebar-link-main"><span>📐</span><span>Statistics</span></span><span class="mini-pill" data-sidebar-progress="statistics">0%</span></a></li>
+        </ul>
+      </div>
+    </aside>
 
-  <h2>Unit 3: Processes and Users</h2>
-  <ul>
-    <li>Foreground and background processes</li>
-    <li>Process management</li>
-    <li>ps, top, kill, nice and jobs</li>
-    <li>Process IDs and signals</li>
-    <li>User and group management</li>
-    <li>Environment variables</li>
-    <li>Disk usage commands</li>
-  </ul>
+    <main class="main-area" data-subject-key="linux">
+      <div>
+        <div class="breadcrumb">
+          <a href="index.html">Dashboard</a>
+          <span>/</span>
+          <span>Subjects</span>
+          <span>/</span>
+          <span>Linux &amp; Shell Programming</span>
+        </div>
+        <div class="page-header">
+          <div>
+            <h1>Linux and Shell Programming</h1>
+            <p>BCA First Semester &bull; Linux and Shell Programming &bull; 4 Units</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="notes.html" class="btn btn-outline">Quick Notes</a>
+          </div>
+        </div>
+      </div>
 
-  <h2>Unit 4: Shell Scripting</h2>
-  <ul>
-    <li>Creating and executing shell scripts</li>
-    <li>Shell variables</li>
-    <li>Command substitution and quoting</li>
-    <li>Input and output</li>
-    <li>if, if-else and case statements</li>
-    <li>while, until and for loops</li>
-    <li>Functions in shell scripts</li>
-    <li>Basic automation tasks</li>
-  </ul>
+      <section class="progress-panel" aria-label="Syllabus progress">
+        <div class="progress-header">
+          <h2>Study Progress</h2>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="progressText" class="card-meta">0 of 30 topics covered (0%)</span>
+            <button type="button" class="btn btn-outline" id="resetProgressBtn" style="padding:5px 10px;font-size:0.8rem;">Reset</button>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </section>
 
+      <section class="units-grid">
+        <article class="unit-card">
+          <h2>Unit 1: Linux Fundamentals</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-1"><span>Introduction and features of Linux</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-2"><span>Linux architecture and kernel</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-3"><span>Linux distributions and shells</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-4"><span>Linux file system hierarchy</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-5"><span>Basic Linux commands</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-6"><span>Text editors: vi and gedit</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u1-7"><span>Root, regular and guest users</span></label></li>
+          </ul>
+        </article>
+
+        <article class="unit-card">
+          <h2>Unit 2: Files, Directories and Permissions</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-1"><span>Creating and managing files and directories</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-2"><span>ls, cd, mkdir, rmdir, touch, cp, mv, rm and cat</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-3"><span>File viewing commands</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-4"><span>File permissions and ownership</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-5"><span>chmod, chown and chgrp</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-6"><span>Compression and archiving</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-7"><span>Paths, wildcards, filters and redirection</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u2-8"><span>find and grep commands</span></label></li>
+          </ul>
+        </article>
+
+        <article class="unit-card">
+          <h2>Unit 3: Processes and Users</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-1"><span>Foreground and background processes</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-2"><span>Process management</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-3"><span>ps, top, kill, nice and jobs</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-4"><span>Process IDs and signals</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-5"><span>User and group management</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-6"><span>Environment variables</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u3-7"><span>Disk usage commands</span></label></li>
+          </ul>
+        </article>
+
+        <article class="unit-card">
+          <h2>Unit 4: Shell Scripting</h2>
+          <ul class="topic-list">
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-1"><span>Creating and executing shell scripts</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-2"><span>Shell variables</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-3"><span>Command substitution and quoting</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-4"><span>Input and output</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-5"><span>if, if-else and case statements</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-6"><span>while, until and for loops</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-7"><span>Functions in shell scripts</span></label></li>
+            <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-8"><span>Basic automation tasks</span></label></li>
+          </ul>
+        </article>
+      </section>
+
+      <nav class="subject-pager" aria-label="Subject pager">
+        <a href="web-tech.html" class="btn btn-outline">← Previous: Web Technologies</a>
+        <a href="datascience.html" class="btn">Next: Data Science →</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 BCA DCSA Club</span>
+    <span>Notes &bull; Timetable &bull; Study Resources</span>
+  </footer>
+
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+  <script src="script.js"></script>
 </body>
 </html>
