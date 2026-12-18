@@ -170,11 +170,11 @@
     let classes = readJson(L_CLASSES, null);
     if (!classes || classes.length === 0) {
       classes = [
-        { id: 1, course_code: 'B25-CIL-101', title: 'Computer Fundamentals & Python', teacher_name: 'Prof. DCSA', room_name: 'DCSA Room 101', classroom_lat: 29.9565, classroom_lng: 76.8170, radius_meters: 50, active: 1, session_pin: '' },
-        { id: 2, course_code: 'B25-CIL-102', title: 'Introduction to Web Technologies', teacher_name: 'Prof. DCSA', room_name: 'DCSA Lab 1', classroom_lat: 29.9565, classroom_lng: 76.8170, radius_meters: 50, active: 1, session_pin: '' },
-        { id: 3, course_code: 'B25-CIL-102', title: 'Linux and Shell Programming', teacher_name: 'Prof. DCSA', room_name: 'DCSA Lab 2', classroom_lat: 29.9565, classroom_lng: 76.8170, radius_meters: 50, active: 1, session_pin: '' },
-        { id: 4, course_code: 'B25-CIL-102', title: 'Introduction to Data Science', teacher_name: 'Prof. DCSA', room_name: 'DCSA Room 102', classroom_lat: 29.9565, classroom_lng: 76.8170, radius_meters: 50, active: 1, session_pin: '' },
-        { id: 5, course_code: 'MDC1', title: 'Introduction to Statistics', teacher_name: 'Prof. DCSA', room_name: 'DCSA Room 103', classroom_lat: 29.9565, classroom_lng: 76.8170, radius_meters: 50, active: 1, session_pin: '' }
+        { id: 1, course_code: 'B25-CIL-101', title: 'Computer Fundamentals & Python', teacher_name: 'Prof. DCSA', room_name: 'DCSA Room 101', classroom_lat: 29.9594375, classroom_lng: 76.8174375, radius_meters: 50, active: 1, session_pin: '' },
+        { id: 2, course_code: 'B25-CIL-102', title: 'Introduction to Web Technologies', teacher_name: 'Prof. DCSA', room_name: 'DCSA Lab 1', classroom_lat: 29.9594375, classroom_lng: 76.8174375, radius_meters: 50, active: 1, session_pin: '' },
+        { id: 3, course_code: 'B25-CIL-102', title: 'Linux and Shell Programming', teacher_name: 'Prof. DCSA', room_name: 'DCSA Lab 2', classroom_lat: 29.9594375, classroom_lng: 76.8174375, radius_meters: 50, active: 1, session_pin: '' },
+        { id: 4, course_code: 'B25-CIL-102', title: 'Introduction to Data Science', teacher_name: 'Prof. DCSA', room_name: 'DCSA Room 102', classroom_lat: 29.9594375, classroom_lng: 76.8174375, radius_meters: 50, active: 1, session_pin: '' },
+        { id: 5, course_code: 'MDC1', title: 'Introduction to Statistics', teacher_name: 'Prof. DCSA', room_name: 'DCSA Room 103', classroom_lat: 29.9594375, classroom_lng: 76.8174375, radius_meters: 50, active: 1, session_pin: '' }
       ];
       writeJson(L_CLASSES, classes);
     }
@@ -1573,8 +1573,8 @@
           course_code: document.getElementById('newCourseCode').value.trim(),
           title: document.getElementById('newClassTitle').value.trim(),
           room_name: document.getElementById('newRoomName').value.trim(),
-          classroom_lat: Number(document.getElementById('geoLat').value || 29.9565),
-          classroom_lng: Number(document.getElementById('geoLng').value || 76.8170),
+          classroom_lat: Number(document.getElementById('geoLat').value || 29.9594375),
+          classroom_lng: Number(document.getElementById('geoLng').value || 76.8174375),
           radius_meters: Number(document.getElementById('newClassRadius').value || 50)
         })
       });

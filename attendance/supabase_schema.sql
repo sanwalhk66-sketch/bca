@@ -72,11 +72,11 @@ ON CONFLICT (email) DO NOTHING;
 
 INSERT INTO public.att_classes (id, course_code, title, teacher_name, room_name, classroom_lat, classroom_lng, radius_meters)
 VALUES
-  (1, 'B25-CIL-101', 'Computer Fundamentals & Python', 'Prof. DCSA', 'DCSA Room 101', 29.9565, 76.8170, 50),
-  (2, 'B25-CIL-102', 'Introduction to Web Technologies', 'Prof. DCSA', 'DCSA Lab 1', 29.9565, 76.8170, 50),
-  (3, 'B25-CIL-102', 'Linux and Shell Programming', 'Prof. DCSA', 'DCSA Lab 2', 29.9565, 76.8170, 50),
-  (4, 'B25-CIL-102', 'Introduction to Data Science', 'Prof. DCSA', 'DCSA Room 102', 29.9565, 76.8170, 50),
-  (5, 'MDC1', 'Introduction to Statistics', 'Prof. DCSA', 'DCSA Room 103', 29.9565, 76.8170, 50)
+  (1, 'B25-CIL-101', 'Computer Fundamentals & Python', 'Prof. DCSA', 'DCSA Room 101', 29.9594375, 76.8174375, 50),
+  (2, 'B25-CIL-102', 'Introduction to Web Technologies', 'Prof. DCSA', 'DCSA Lab 1', 29.9594375, 76.8174375, 50),
+  (3, 'B25-CIL-102', 'Linux and Shell Programming', 'Prof. DCSA', 'DCSA Lab 2', 29.9594375, 76.8174375, 50),
+  (4, 'B25-CIL-102', 'Introduction to Data Science', 'Prof. DCSA', 'DCSA Room 102', 29.9594375, 76.8174375, 50),
+  (5, 'MDC1', 'Introduction to Statistics', 'Prof. DCSA', 'DCSA Room 103', 29.9594375, 76.8174375, 50)
 ON CONFLICT (id) DO NOTHING;
 
 SELECT setval(pg_get_serial_sequence('public.att_classes', 'id'), COALESCE((SELECT MAX(id) FROM public.att_classes), 1));
