@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BCA DCSA Club - Website Interactivity, Auth & Full Admin Control
+   BCA DCSA Club - Website Interactivity, Auth, SQLite Sync & Admin Control
    ========================================================================== */
 
 (function () {
@@ -87,6 +87,9 @@
     sem2Tuition: 25000
   };
 
+  let useDbBackend = false;
+  let dbReadyPromise = null;
+
   function readStorage(key, fallback) {
     try {
       const val = localStorage.getItem(key);
@@ -123,6 +126,28 @@
       .replace(/"/g, '&quot;');
   }
 
+  async function dbFetch(path, method, body) {
+    const opts = {
+      method: method || 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store'
+    };
+    if (body !== undefined) {
+      opts.headers = { 'Content-Type': 'application/json' };
+      opts.body = JSON.stringify(body);
+    }
+    const res = await fetch('.' + path, opts);
+    const ctype = res.headers.get('content-type') || '';
+    if (!ctype.includes('application/json')) {
+      throw new Error('Static hosting mode');
+    }
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Request failed (' + res.status + ')');
+    }
+    return data;
+  }
+
   // ========================================================================
   // Authentication Helpers & Role Control
   // ========================================================================
@@ -146,7 +171,7 @@
 
   function setSession(user, remember) {
     const payload = JSON.stringify({
-      userId: user.id,
+      userId: user.userId || user.id,
       name: user.name,
       rollNo: user.rollNo,
       email: user.email,
@@ -348,7 +373,10 @@
       signOutBtn.type = 'button';
       signOutBtn.className = 'icon-btn';
       signOutBtn.textContent = 'Sign Out';
-      signOutBtn.addEventListener('click', function () {
+      signOutBtn.addEventListener('click', async function () {
+        if (useDbBackend) {
+          await dbFetch('/api/auth/logout', 'POST', {}).catch(function () {});
+        }
         clearSession();
         window.location.href = 'login.html';
       });
@@ -429,6 +457,12 @@
   // 5. Live Site-Wide Admin Overrides
   // ========================================================================
 
+  function clearInjectedNodes() {
+    document.querySelectorAll('.custom-injected').forEach(function (el) {
+      el.remove();
+    });
+  }
+
   function applyLiveSiteSettings() {
     const saved = readJsonStorage(SITE_SETTINGS_KEY, null);
     if (!saved) return;
@@ -440,8 +474,8 @@
     document.querySelectorAll('.brand span:last-child, .login-brand-title h1').forEach(function (el) {
       el.textContent = s.brandName;
     });
-    if (document.title.includes('BCA DCSA Club')) {
-      document.title = document.title.replace('BCA DCSA Club', s.brandName);
+    if (document.title.includes('|')) {
+      document.title = document.title.split('|')[0].trim() + ' | ' + s.brandName;
     }
 
     if (getCurrentFile() === 'index.html') {
@@ -461,7 +495,6 @@
     const unitNotes = readJsonStorage(UNIT_NOTES_OVERRIDE_KEY, null);
 
     if (subjects) {
-      // Update subject cards on index.html
       if (getCurrentFile() === 'index.html') {
         Object.keys(subjects).forEach(function (key) {
           const info = subjects[key];
@@ -478,7 +511,6 @@
         });
       }
 
-      // Update subject page header if on a subject page
       const progressContainer = document.querySelector('[data-subject-key]');
       if (progressContainer) {
         const key = progressContainer.dataset.subjectKey;
@@ -595,11 +627,9 @@
     const custom = readJsonStorage(ANNOUNCEMENTS_KEY, []);
 
     document.querySelectorAll('[data-announcements-list]').forEach(function (list) {
-      if (hideDefaults) {
-        list.querySelectorAll('li.notice-item').forEach(function (li) {
-          li.style.display = 'none';
-        });
-      }
+      list.querySelectorAll('li.notice-item:not(.custom-injected)').forEach(function (li) {
+        li.style.display = hideDefaults ? 'none' : '';
+      });
 
       if (!Array.isArray(custom) || custom.length === 0) return;
 
@@ -608,7 +638,7 @@
         .reverse()
         .forEach(function (item) {
           const li = document.createElement('li');
-          li.className = 'notice-item custom-notice';
+          li.className = 'notice-item custom-notice custom-injected';
 
           const badge = document.createElement('span');
           badge.className =
@@ -646,7 +676,7 @@
         .reverse()
         .forEach(function (n) {
           const card = document.createElement('article');
-          card.className = 'card searchable-card note-section-card';
+          card.className = 'card searchable-card note-section-card custom-injected';
           card.dataset.category = n.subject === 'general' ? 'reference' : 'core';
           card.dataset.keywords = (n.subject + ' ' + n.title + ' ' + n.summary).toLowerCase();
 
@@ -681,7 +711,7 @@
       });
       if (matching.length > 0) {
         const panel = document.createElement('section');
-        panel.className = 'panel';
+        panel.className = 'panel custom-injected';
         panel.setAttribute('aria-label', 'Staff added study notes');
         panel.innerHTML =
           '<div class="panel-header"><h2>Additional Department Notes</h2><span class="badge badge-success">Added by Staff</span></div>' +
@@ -722,7 +752,7 @@
       .reverse()
       .forEach(function (item) {
         const card = document.createElement('article');
-        card.className = 'card searchable-card';
+        card.className = 'card searchable-card custom-injected';
         card.dataset.keywords = (item.category + ' ' + item.title + ' ' + item.description).toLowerCase();
         card.innerHTML =
           '<div class="card-top"><span class="badge badge-success">' +
@@ -742,40 +772,6 @@
   }
 
   function applyLiveFees() {
-    const allFees = readJsonStorage(ALL_FEES_KEY, null);
-    const selfTable = document.getElementById('selfFinancingTable');
-
-    if (selfTable && Array.isArray(allFees) && allFees.length > 0) {
-      const tbody = selfTable.querySelector('tbody');
-      if (tbody) {
-        tbody.innerHTML = '';
-        allFees.forEach(function (row) {
-          const tr = document.createElement('tr');
-          tr.className = 'fee-row' + (row.isBca ? ' highlight-row' : '');
-          tr.dataset.feeGroup = row.group || 'general';
-          tr.innerHTML =
-            '<td class="time-col">' +
-            escapeHtml(row.sr) +
-            '</td><td>' +
-            (row.isBca
-              ? '<strong>' + escapeHtml(row.course) + '</strong> <span class="badge badge-success" style="margin-left:6px;">Your Course</span>'
-              : escapeHtml(row.course)) +
-            '</td><td>' +
-            escapeHtml(row.sem1Tuition) +
-            '</td><td>' +
-            escapeHtml(row.sem1Other) +
-            '</td><td>' +
-            escapeHtml(row.sem1Total) +
-            '</td><td>' +
-            escapeHtml(row.sem2Tuition) +
-            '</td><td><strong>' +
-            escapeHtml(row.annualTotal) +
-            '</strong></td>';
-          tbody.appendChild(tr);
-        });
-      }
-    }
-
     const saved = readJsonStorage(FEE_KEY, null);
     if (!saved) return;
 
@@ -801,13 +797,18 @@
     });
   }
 
-  applyLiveSiteSettings();
-  applyLiveSubjectOverrides();
-  applyLiveTimetable();
-  applyLiveAnnouncements();
-  applyLiveCustomNotes();
-  applyLiveCustomLinks();
-  applyLiveFees();
+  function applyAllLivePortalData() {
+    clearInjectedNodes();
+    applyLiveSiteSettings();
+    applyLiveSubjectOverrides();
+    applyLiveTimetable();
+    applyLiveAnnouncements();
+    applyLiveCustomNotes();
+    applyLiveCustomLinks();
+    applyLiveFees();
+  }
+
+  applyAllLivePortalData();
 
   // ========================================================================
   // 6. Sync Progress Across Sidebar, Dashboard Cards, and Overall KPI
@@ -853,19 +854,20 @@
   }
 
   // ========================================================================
-  // 7. Subject Page Topic Checklists
+  // 7. Subject Page Topic Checklists (Synced to SQLite)
   // ========================================================================
 
   const progressContainer = document.querySelector('[data-subject-key]');
+  let reloadSubjectCheckboxes = null;
+
   if (progressContainer) {
     const subjectKey = progressContainer.dataset.subjectKey;
-    const storageKey = getProgressStorageKey(subjectKey);
     const checkboxes = Array.from(progressContainer.querySelectorAll('.topic-item input[type="checkbox"]'));
     const progressText = document.getElementById('progressText');
     const progressFill = document.getElementById('progressFill');
     const resetBtn = document.getElementById('resetProgressBtn');
 
-    let savedState = readJsonStorage(storageKey, {});
+    let savedState = readJsonStorage(getProgressStorageKey(subjectKey), {});
 
     function updateSubjectUI() {
       const total = checkboxes.length;
@@ -883,6 +885,17 @@
       syncAllProgressDisplays();
     }
 
+    reloadSubjectCheckboxes = function () {
+      savedState = readJsonStorage(getProgressStorageKey(subjectKey), {});
+      checkboxes.forEach(function (cb, idx) {
+        const id = cb.dataset.topicId || String(idx);
+        const checked = Boolean(savedState[id]);
+        cb.checked = checked;
+        cb.closest('.topic-item').classList.toggle('done', checked);
+      });
+      updateSubjectUI();
+    };
+
     checkboxes.forEach(function (cb, idx) {
       const id = cb.dataset.topicId || String(idx);
       if (savedState[id]) {
@@ -891,6 +904,7 @@
       }
 
       cb.addEventListener('change', function () {
+        const storageKey = getProgressStorageKey(subjectKey);
         const item = cb.closest('.topic-item');
         if (cb.checked) {
           savedState[id] = true;
@@ -901,11 +915,19 @@
         }
         writeStorage(storageKey, JSON.stringify(savedState));
         updateSubjectUI();
+        if (useDbBackend) {
+          dbFetch('/api/progress', 'POST', {
+            subjectKey: subjectKey,
+            topicId: id,
+            checked: cb.checked
+          }).catch(function () {});
+        }
       });
     });
 
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
+        const storageKey = getProgressStorageKey(subjectKey);
         savedState = {};
         checkboxes.forEach(function (cb) {
           cb.checked = false;
@@ -915,6 +937,9 @@
           localStorage.removeItem(storageKey);
         } catch (e) {}
         updateSubjectUI();
+        if (useDbBackend) {
+          dbFetch('/api/progress', 'POST', { subjectKey: subjectKey, reset: true }).catch(function () {});
+        }
       });
     }
 
@@ -998,6 +1023,7 @@
 
   const authCard = document.getElementById('authCard');
   const profileCard = document.getElementById('profileCard');
+  let refreshAuthPageView = null;
 
   if (authCard && profileCard) {
     const authTabs = document.querySelectorAll('[data-auth-tab]');
@@ -1053,7 +1079,7 @@
       });
     });
 
-    function refreshAuthPageView() {
+    refreshAuthPageView = function () {
       const session = getSession();
       if (session) {
         document.documentElement.removeAttribute('data-auth-view');
@@ -1090,15 +1116,15 @@
         authCard.hidden = false;
         profileCard.hidden = true;
       }
-    }
+    };
 
     if (loginForm) {
       loginForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         clearFormMessage(authMessage);
-        await ensureDefaultEmployee();
+        if (dbReadyPromise) await dbReadyPromise;
 
-        const identifier = document.getElementById('loginIdentifier').value.trim().toLowerCase();
+        const identifier = document.getElementById('loginIdentifier').value.trim();
         const password = document.getElementById('loginPassword').value;
         const remember = document.getElementById('rememberMe').checked;
 
@@ -1107,9 +1133,29 @@
           return;
         }
 
+        if (useDbBackend) {
+          try {
+            const res = await dbFetch('/api/auth/login', 'POST', {
+              identifier: identifier,
+              password: password,
+              remember: remember
+            });
+            setSession(res.user, remember);
+            showFormMessage(authMessage, 'Signed in! Redirecting...', 'success');
+            setTimeout(function () {
+              window.location.href = getSafeNextUrl();
+            }, 350);
+          } catch (err) {
+            showFormMessage(authMessage, err.message, 'error');
+          }
+          return;
+        }
+
+        await ensureDefaultEmployee();
+        const lowerId = identifier.toLowerCase();
         const users = getUsers();
         const match = users.find(function (u) {
-          return u.email.toLowerCase() === identifier || u.rollNo.toLowerCase() === identifier;
+          return u.email.toLowerCase() === lowerId || u.rollNo.toLowerCase() === lowerId;
         });
 
         if (!match) {
@@ -1135,6 +1181,7 @@
       registerForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         clearFormMessage(authMessage);
+        if (dbReadyPromise) await dbReadyPromise;
 
         const name = document.getElementById('regName').value.trim();
         const rollNo = document.getElementById('regRoll').value.trim();
@@ -1153,6 +1200,26 @@
         }
         if (password !== confirm) {
           showFormMessage(authMessage, 'Passwords do not match.', 'error');
+          return;
+        }
+
+        if (useDbBackend) {
+          try {
+            const res = await dbFetch('/api/auth/register', 'POST', {
+              name: name,
+              rollNo: rollNo,
+              email: email,
+              semester: semester,
+              password: password
+            });
+            setSession(res.user, true);
+            showFormMessage(authMessage, 'Account created in database! Redirecting...', 'success');
+            setTimeout(function () {
+              window.location.href = getSafeNextUrl();
+            }, 350);
+          } catch (err) {
+            showFormMessage(authMessage, err.message, 'error');
+          }
           return;
         }
 
@@ -1204,6 +1271,20 @@
           return;
         }
 
+        if (useDbBackend) {
+          try {
+            await dbFetch('/api/auth/change-password', 'POST', {
+              currentPassword: currentPw,
+              newPassword: newPw
+            });
+            changePasswordForm.reset();
+            showFormMessage(profileMessage, 'Password updated in database.', 'success');
+          } catch (err) {
+            showFormMessage(profileMessage, err.message, 'error');
+          }
+          return;
+        }
+
         const users = getUsers();
         const idx = users.findIndex(function (u) {
           return u.id === session.userId;
@@ -1225,7 +1306,10 @@
     }
 
     if (profileLogoutBtn) {
-      profileLogoutBtn.addEventListener('click', function () {
+      profileLogoutBtn.addEventListener('click', async function () {
+        if (useDbBackend) {
+          await dbFetch('/api/auth/logout', 'POST', {}).catch(function () {});
+        }
         clearSession();
         renderAuthControls();
         syncAllProgressDisplays();
@@ -1337,6 +1421,8 @@
   // ========================================================================
 
   const adminWorkspace = document.getElementById('adminWorkspace');
+  let refreshAdminWorkspace = null;
+
   if (adminWorkspace) {
     const adminTabBtns = adminWorkspace.querySelectorAll('[data-admin-tab]');
     const adminPanels = adminWorkspace.querySelectorAll('.admin-tab-panel');
@@ -1351,7 +1437,7 @@
       }, 3400);
     }
 
-    function updateAdminKpis() {
+    function updateAdminKpis(usersCountOverride) {
       const users = getUsers();
       const anns = readJsonStorage(ANNOUNCEMENTS_KEY, []);
       const notes = readJsonStorage(NOTES_KEY, []);
@@ -1362,7 +1448,7 @@
       const nEl = document.getElementById('adminNotesCount');
       const lEl = document.getElementById('adminLinksCount');
 
-      if (uEl) uEl.textContent = String(users.length);
+      if (uEl) uEl.textContent = String(usersCountOverride !== undefined ? usersCountOverride : users.length);
       if (aEl) aEl.textContent = String(anns.length);
       if (nEl) nEl.textContent = String(notes.length);
       if (lEl) lEl.textContent = String(links.length);
@@ -1396,7 +1482,7 @@
     }
 
     if (siteSettingsForm) {
-      siteSettingsForm.addEventListener('submit', function (e) {
+      siteSettingsForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         const next = {
           brandName: document.getElementById('setBrandName').value.trim() || DEFAULT_SITE_SETTINGS.brandName,
@@ -1406,18 +1492,25 @@
           footerLeft: document.getElementById('setFooterLeft').value.trim() || DEFAULT_SITE_SETTINGS.footerLeft,
           footerRight: document.getElementById('setFooterRight').value.trim() || DEFAULT_SITE_SETTINGS.footerRight
         };
+        if (useDbBackend) {
+          await dbFetch('/api/admin/settings', 'PUT', next).catch(function () {});
+        }
         writeStorage(SITE_SETTINGS_KEY, JSON.stringify(next));
-        applyLiveSiteSettings();
-        notifyAdmin('Site branding, title, and footer updated everywhere.');
+        applyAllLivePortalData();
+        notifyAdmin('Site branding, title, and footer updated.');
       });
     }
 
     if (resetSiteSettingsBtn) {
-      resetSiteSettingsBtn.addEventListener('click', function () {
+      resetSiteSettingsBtn.addEventListener('click', async function () {
+        if (useDbBackend) {
+          await dbFetch('/api/admin/settings', 'DELETE').catch(function () {});
+        }
         try {
           localStorage.removeItem(SITE_SETTINGS_KEY);
         } catch (e) {}
         populateSiteSettingsForm();
+        applyAllLivePortalData();
         notifyAdmin('Site branding reset to defaults.');
       });
     }
@@ -1450,21 +1543,31 @@
     if (editUnitSelect) editUnitSelect.addEventListener('change', populateSubjectEditor);
 
     if (subjectEditForm) {
-      subjectEditForm.addEventListener('submit', function (e) {
+      subjectEditForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         const key = editSubjSelect.value;
         const unitNum = editUnitSelect.value;
-
-        const subjects = readJsonStorage(SUBJECTS_KEY, Object.assign({}, DEFAULT_SUBJECTS));
-        subjects[key] = {
-          title: document.getElementById('editSubjTitle').value.trim() || DEFAULT_SUBJECTS[key].title,
-          code: document.getElementById('editSubjCode').value.trim() || DEFAULT_SUBJECTS[key].code,
-          description: document.getElementById('editSubjDesc').value.trim() || DEFAULT_SUBJECTS[key].description
-        };
-        writeStorage(SUBJECTS_KEY, JSON.stringify(subjects));
-
+        const title = document.getElementById('editSubjTitle').value.trim() || DEFAULT_SUBJECTS[key].title;
+        const code = document.getElementById('editSubjCode').value.trim() || DEFAULT_SUBJECTS[key].code;
+        const description = document.getElementById('editSubjDesc').value.trim() || DEFAULT_SUBJECTS[key].description;
         const heading = document.getElementById('editUnitHeading').value.trim();
         const rawText = document.getElementById('editUnitBody').value.trim();
+
+        if (useDbBackend) {
+          await dbFetch('/api/admin/subject', 'PUT', {
+            subjectKey: key,
+            title: title,
+            code: code,
+            description: description,
+            unitNum: unitNum,
+            unitHeading: heading,
+            unitBody: rawText
+          }).catch(function () {});
+        }
+
+        const subjects = readJsonStorage(SUBJECTS_KEY, Object.assign({}, DEFAULT_SUBJECTS));
+        subjects[key] = { title: title, code: code, description: description };
+        writeStorage(SUBJECTS_KEY, JSON.stringify(subjects));
 
         if (heading || rawText) {
           const unitNotes = readJsonStorage(UNIT_NOTES_OVERRIDE_KEY, {});
@@ -1486,11 +1589,7 @@
                 .join('') +
               '</ul>'
             : '';
-          unitNotes[key][unitNum] = {
-            heading: heading,
-            rawText: rawText,
-            bodyHtml: bodyHtml
-          };
+          unitNotes[key][unitNum] = { heading: heading, rawText: rawText, bodyHtml: bodyHtml };
           writeStorage(UNIT_NOTES_OVERRIDE_KEY, JSON.stringify(unitNotes));
         }
 
@@ -1499,7 +1598,10 @@
     }
 
     if (resetSubjectsBtn) {
-      resetSubjectsBtn.addEventListener('click', function () {
+      resetSubjectsBtn.addEventListener('click', async function () {
+        if (useDbBackend) {
+          await dbFetch('/api/admin/subjects', 'DELETE').catch(function () {});
+        }
         try {
           localStorage.removeItem(SUBJECTS_KEY);
           localStorage.removeItem(UNIT_NOTES_OVERRIDE_KEY);
@@ -1516,8 +1618,13 @@
 
     if (hideDefaultAnnToggle) {
       hideDefaultAnnToggle.checked = readStorage(HIDE_DEFAULT_ANN_KEY, 'false') === 'true';
-      hideDefaultAnnToggle.addEventListener('change', function () {
+      hideDefaultAnnToggle.addEventListener('change', async function () {
         writeStorage(HIDE_DEFAULT_ANN_KEY, String(hideDefaultAnnToggle.checked));
+        if (useDbBackend) {
+          await dbFetch('/api/admin/announcements/defaults', 'PUT', {
+            hideDefaultAnn: hideDefaultAnnToggle.checked
+          }).catch(function () {});
+        }
         notifyAdmin(
           hideDefaultAnnToggle.checked
             ? 'Default announcements hidden across portal.'
@@ -1551,7 +1658,10 @@
             '</h3><p>' +
             escapeHtml(item.message) +
             '</p>';
-          li.querySelector('button').addEventListener('click', function () {
+          li.querySelector('button').addEventListener('click', async function () {
+            if (useDbBackend && item.dbId) {
+              await dbFetch('/api/admin/announcements/' + item.dbId, 'DELETE').catch(function () {});
+            }
             const next = readJsonStorage(ANNOUNCEMENTS_KEY, []).filter(function (x) {
               return x.id !== item.id;
             });
@@ -1565,7 +1675,7 @@
     }
 
     if (annForm) {
-      annForm.addEventListener('submit', function (e) {
+      annForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         const category = document.getElementById('annCategory').value;
         const title = document.getElementById('annTitle').value.trim();
@@ -1575,13 +1685,27 @@
           return;
         }
         const items = readJsonStorage(ANNOUNCEMENTS_KEY, []);
-        items.push({
-          id: 'ann_' + Date.now(),
-          category: category,
-          title: title,
-          message: message,
-          date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
-        });
+        if (useDbBackend) {
+          try {
+            const res = await dbFetch('/api/admin/announcements', 'POST', {
+              category: category,
+              title: title,
+              message: message
+            });
+            items.push({ id: res.id, dbId: res.dbId, category: category, title: title, message: message, date: res.date });
+          } catch (err) {
+            notifyAdmin(err.message, 'error');
+            return;
+          }
+        } else {
+          items.push({
+            id: 'ann_' + Date.now(),
+            category: category,
+            title: title,
+            message: message,
+            date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+          });
+        }
         writeStorage(ANNOUNCEMENTS_KEY, JSON.stringify(items));
         annForm.reset();
         renderAdminAnnouncements();
@@ -1642,7 +1766,7 @@
     }
 
     if (saveTimetableBtn) {
-      saveTimetableBtn.addEventListener('click', function () {
+      saveTimetableBtn.addEventListener('click', async function () {
         const rows = [];
         adminTimetableBody.querySelectorAll('tr').forEach(function (tr) {
           const obj = {};
@@ -1651,19 +1775,23 @@
           });
           if (obj.time) rows.push(obj);
         });
-        writeStorage(
-          TIMETABLE_KEY,
-          JSON.stringify({
-            pdfUrl: (adminTimetablePdf && adminTimetablePdf.value.trim()) || DEFAULT_TIMETABLE.pdfUrl,
-            rows: rows
-          })
-        );
+        const payload = {
+          pdfUrl: (adminTimetablePdf && adminTimetablePdf.value.trim()) || DEFAULT_TIMETABLE.pdfUrl,
+          rows: rows
+        };
+        if (useDbBackend) {
+          await dbFetch('/api/admin/timetable', 'PUT', payload).catch(function () {});
+        }
+        writeStorage(TIMETABLE_KEY, JSON.stringify(payload));
         notifyAdmin('Timetable updated across Dashboard and Timetable page.');
       });
     }
 
     if (resetTimetableBtn) {
-      resetTimetableBtn.addEventListener('click', function () {
+      resetTimetableBtn.addEventListener('click', async function () {
+        if (useDbBackend) {
+          await dbFetch('/api/admin/timetable', 'DELETE').catch(function () {});
+        }
         try {
           localStorage.removeItem(TIMETABLE_KEY);
         } catch (e) {}
@@ -1702,7 +1830,10 @@
             escapeHtml(n.summary) +
             '</p>' +
             (n.link ? '<p class="card-meta">Link: ' + escapeHtml(n.link) + '</p>' : '');
-          li.querySelector('button').addEventListener('click', function () {
+          li.querySelector('button').addEventListener('click', async function () {
+            if (useDbBackend && n.dbId) {
+              await dbFetch('/api/admin/notes/' + n.dbId, 'DELETE').catch(function () {});
+            }
             const next = readJsonStorage(NOTES_KEY, []).filter(function (x) {
               return x.id !== n.id;
             });
@@ -1716,7 +1847,7 @@
     }
 
     if (noteForm) {
-      noteForm.addEventListener('submit', function (e) {
+      noteForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         const subject = document.getElementById('noteSubject').value;
         const title = document.getElementById('noteTitle').value.trim();
@@ -1728,14 +1859,29 @@
           return;
         }
         const notes = readJsonStorage(NOTES_KEY, []);
-        notes.push({
-          id: 'note_' + Date.now(),
-          subject: subject,
-          title: title,
-          summary: summary,
-          link: link,
-          createdAt: new Date().toISOString()
-        });
+        if (useDbBackend) {
+          try {
+            const res = await dbFetch('/api/admin/notes', 'POST', {
+              subject: subject,
+              title: title,
+              summary: summary,
+              link: link
+            });
+            notes.push({ id: res.id, dbId: res.dbId, subject: subject, title: title, summary: summary, link: link });
+          } catch (err) {
+            notifyAdmin(err.message, 'error');
+            return;
+          }
+        } else {
+          notes.push({
+            id: 'note_' + Date.now(),
+            subject: subject,
+            title: title,
+            summary: summary,
+            link: link,
+            createdAt: new Date().toISOString()
+          });
+        }
         writeStorage(NOTES_KEY, JSON.stringify(notes));
         noteForm.reset();
         renderAdminNotes();
@@ -1775,7 +1921,10 @@
             '</p><p class="card-meta">' +
             escapeHtml(item.url) +
             '</p>';
-          li.querySelector('button').addEventListener('click', function () {
+          li.querySelector('button').addEventListener('click', async function () {
+            if (useDbBackend && item.dbId) {
+              await dbFetch('/api/admin/links/' + item.dbId, 'DELETE').catch(function () {});
+            }
             const next = readJsonStorage(LINKS_KEY, []).filter(function (x) {
               return x.id !== item.id;
             });
@@ -1789,7 +1938,7 @@
     }
 
     if (linkForm) {
-      linkForm.addEventListener('submit', function (e) {
+      linkForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         const category = document.getElementById('linkCategory').value.trim() || 'Official Link';
         const title = document.getElementById('linkTitle').value.trim();
@@ -1801,13 +1950,22 @@
           return;
         }
         const links = readJsonStorage(LINKS_KEY, []);
-        links.push({
-          id: 'lnk_' + Date.now(),
-          category: category,
-          title: title,
-          description: description,
-          url: url
-        });
+        if (useDbBackend) {
+          try {
+            const res = await dbFetch('/api/admin/links', 'POST', {
+              category: category,
+              title: title,
+              description: description,
+              url: url
+            });
+            links.push({ id: res.id, dbId: res.dbId, category: category, title: title, description: description, url: url });
+          } catch (err) {
+            notifyAdmin(err.message, 'error');
+            return;
+          }
+        } else {
+          links.push({ id: 'lnk_' + Date.now(), category: category, title: title, description: description, url: url });
+        }
         writeStorage(LINKS_KEY, JSON.stringify(links));
         linkForm.reset();
         renderAdminLinks();
@@ -1831,7 +1989,7 @@
     }
 
     if (feeForm) {
-      feeForm.addEventListener('submit', function (e) {
+      feeForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         const sem1Tuition = Number(document.getElementById('feeSem1Tuition').value);
         const sem1Other = Number(document.getElementById('feeSem1Other').value);
@@ -1842,21 +2000,21 @@
           return;
         }
 
-        writeStorage(
-          FEE_KEY,
-          JSON.stringify({
-            sem1Tuition: sem1Tuition,
-            sem1Other: sem1Other,
-            sem2Tuition: sem2Tuition
-          })
-        );
+        const payload = { sem1Tuition: sem1Tuition, sem1Other: sem1Other, sem2Tuition: sem2Tuition };
+        if (useDbBackend) {
+          await dbFetch('/api/admin/fees', 'PUT', payload).catch(function () {});
+        }
+        writeStorage(FEE_KEY, JSON.stringify(payload));
         applyLiveFees();
         notifyAdmin('BCA Fee Structure updated on Dashboard and Fee Structure page.');
       });
     }
 
     if (resetFeeBtn) {
-      resetFeeBtn.addEventListener('click', function () {
+      resetFeeBtn.addEventListener('click', async function () {
+        if (useDbBackend) {
+          await dbFetch('/api/admin/fees', 'DELETE').catch(function () {});
+        }
         try {
           localStorage.removeItem(FEE_KEY);
           localStorage.removeItem(ALL_FEES_KEY);
@@ -1870,15 +2028,24 @@
     const addUserForm = document.getElementById('adminAddUserForm');
     const adminUsersBody = document.getElementById('adminUsersBody');
 
-    function renderAdminUsers() {
+    async function renderAdminUsers() {
       if (!adminUsersBody) return;
-      const users = getUsers();
+      let users = getUsers();
+      if (useDbBackend) {
+        try {
+          const res = await dbFetch('/api/admin/users', 'GET');
+          users = res.users || [];
+        } catch (e) {}
+      }
+
       const currentSession = getSession();
       adminUsersBody.innerHTML = '';
+      updateAdminKpis(users.length);
 
       users.forEach(function (u) {
+        const uid = u.userId || u.id;
         const tr = document.createElement('tr');
-        const isSelf = currentSession && currentSession.userId === u.id;
+        const isSelf = currentSession && currentSession.userId === uid;
         const roleLabel = u.role === 'employee' ? 'Employee' : 'Student';
         const roleBadge = u.role === 'employee' ? 'badge-warning' : 'badge';
 
@@ -1908,30 +2075,38 @@
           toggleRoleBtn.type = 'button';
           toggleRoleBtn.className = 'btn btn-outline btn-sm';
           toggleRoleBtn.textContent = u.role === 'employee' ? 'Make Student' : 'Make Employee';
-          toggleRoleBtn.addEventListener('click', function () {
-            const list = getUsers();
-            const idx = list.findIndex(function (x) {
-              return x.id === u.id;
-            });
-            if (idx !== -1) {
-              list[idx].role = list[idx].role === 'employee' ? 'student' : 'employee';
-              saveUsers(list);
-              renderAdminUsers();
-              notifyAdmin('Updated role for ' + u.name + '.');
+          toggleRoleBtn.addEventListener('click', async function () {
+            const nextRole = u.role === 'employee' ? 'student' : 'employee';
+            if (useDbBackend) {
+              await dbFetch('/api/admin/users/' + encodeURIComponent(uid) + '/role', 'PUT', { role: nextRole }).catch(function () {});
+            } else {
+              const list = getUsers();
+              const idx = list.findIndex(function (x) {
+                return x.id === uid;
+              });
+              if (idx !== -1) {
+                list[idx].role = nextRole;
+                saveUsers(list);
+              }
             }
+            await renderAdminUsers();
+            notifyAdmin('Updated role for ' + u.name + '.');
           });
 
           const deleteBtn = document.createElement('button');
           deleteBtn.type = 'button';
           deleteBtn.className = 'btn btn-danger btn-sm';
           deleteBtn.textContent = 'Remove';
-          deleteBtn.addEventListener('click', function () {
-            const next = getUsers().filter(function (x) {
-              return x.id !== u.id;
-            });
-            saveUsers(next);
-            renderAdminUsers();
-            updateAdminKpis();
+          deleteBtn.addEventListener('click', async function () {
+            if (useDbBackend) {
+              await dbFetch('/api/admin/users/' + encodeURIComponent(uid), 'DELETE').catch(function () {});
+            } else {
+              const next = getUsers().filter(function (x) {
+                return x.id !== uid;
+              });
+              saveUsers(next);
+            }
+            await renderAdminUsers();
             notifyAdmin('Removed account ' + u.name + '.', 'error');
           });
 
@@ -1959,30 +2134,45 @@
           return;
         }
 
-        const users = getUsers();
-        if (
-          users.some(function (u) {
-            return u.email.toLowerCase() === email || u.rollNo.toLowerCase() === rollNo.toLowerCase();
-          })
-        ) {
-          notifyAdmin('Email or ID already exists.', 'error');
-          return;
+        if (useDbBackend) {
+          try {
+            await dbFetch('/api/admin/users', 'POST', {
+              name: name,
+              rollNo: rollNo,
+              email: email,
+              role: role,
+              password: password
+            });
+          } catch (err) {
+            notifyAdmin(err.message, 'error');
+            return;
+          }
+        } else {
+          const users = getUsers();
+          if (
+            users.some(function (u) {
+              return u.email.toLowerCase() === email || u.rollNo.toLowerCase() === rollNo.toLowerCase();
+            })
+          ) {
+            notifyAdmin('Email or ID already exists.', 'error');
+            return;
+          }
+
+          users.push({
+            id: (role === 'employee' ? 'emp_' : 'u_') + Date.now().toString(36),
+            name: name,
+            rollNo: rollNo,
+            email: email,
+            semester: role === 'employee' ? 'Department Staff / Admin' : 'BCA 1st Semester (DCSA)',
+            role: role,
+            passwordHash: await hashPassword(password),
+            createdAt: new Date().toISOString()
+          });
+          saveUsers(users);
         }
 
-        users.push({
-          id: (role === 'employee' ? 'emp_' : 'u_') + Date.now().toString(36),
-          name: name,
-          rollNo: rollNo,
-          email: email,
-          semester: role === 'employee' ? 'Department Staff / Admin' : 'BCA 1st Semester (DCSA)',
-          role: role,
-          passwordHash: await hashPassword(password),
-          createdAt: new Date().toISOString()
-        });
-        saveUsers(users);
         addUserForm.reset();
-        renderAdminUsers();
-        updateAdminKpis();
+        await renderAdminUsers();
         notifyAdmin('Created ' + role + ' account for ' + name + '.');
       });
     }
@@ -2006,12 +2196,18 @@
     ];
 
     if (exportConfigBtn) {
-      exportConfigBtn.addEventListener('click', function () {
-        const bundle = {};
-        CONFIG_KEYS.forEach(function (k) {
-          const val = readStorage(k, null);
-          if (val !== null) bundle[k] = val;
-        });
+      exportConfigBtn.addEventListener('click', async function () {
+        let bundle = {};
+        if (useDbBackend) {
+          bundle = await dbFetch('/api/admin/backup', 'GET').catch(function () {
+            return {};
+          });
+        } else {
+          CONFIG_KEYS.forEach(function (k) {
+            const val = readStorage(k, null);
+            if (val !== null) bundle[k] = val;
+          });
+        }
         const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -2028,14 +2224,18 @@
         const file = importConfigFile.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = function () {
+        reader.onload = async function () {
           try {
             const parsed = JSON.parse(reader.result);
-            CONFIG_KEYS.forEach(function (k) {
-              if (Object.prototype.hasOwnProperty.call(parsed, k)) {
-                writeStorage(k, String(parsed[k]));
-              }
-            });
+            if (useDbBackend) {
+              await dbFetch('/api/admin/restore', 'POST', parsed);
+            } else {
+              CONFIG_KEYS.forEach(function (k) {
+                if (Object.prototype.hasOwnProperty.call(parsed, k)) {
+                  writeStorage(k, String(parsed[k]));
+                }
+              });
+            }
             notifyAdmin('Backup imported! Reloading...');
             setTimeout(function () {
               window.location.reload();
@@ -2049,7 +2249,10 @@
     }
 
     if (factoryResetBtn) {
-      factoryResetBtn.addEventListener('click', function () {
+      factoryResetBtn.addEventListener('click', async function () {
+        if (useDbBackend) {
+          await dbFetch('/api/admin/reset', 'POST', {}).catch(function () {});
+        }
         CONFIG_KEYS.forEach(function (k) {
           try {
             localStorage.removeItem(k);
@@ -2062,19 +2265,69 @@
       });
     }
 
-    populateSiteSettingsForm();
-    populateSubjectEditor();
-    renderAdminAnnouncements();
-    renderAdminTimetable();
-    renderAdminNotes();
-    renderAdminLinks();
-    populateFeeForm();
-    renderAdminUsers();
-    updateAdminKpis();
+    refreshAdminWorkspace = function () {
+      populateSiteSettingsForm();
+      populateSubjectEditor();
+      if (hideDefaultAnnToggle) {
+        hideDefaultAnnToggle.checked = readStorage(HIDE_DEFAULT_ANN_KEY, 'false') === 'true';
+      }
+      renderAdminAnnouncements();
+      renderAdminTimetable();
+      renderAdminNotes();
+      renderAdminLinks();
+      populateFeeForm();
+      renderAdminUsers();
+      updateAdminKpis();
+    };
+
+    refreshAdminWorkspace();
   }
 
   // ========================================================================
-  // 13. Back-to-Top Button
+  // 13. SQLite Database Bootstrap & Sync
+  // ========================================================================
+
+  dbReadyPromise = (async function syncFromDatabase() {
+    try {
+      const data = await dbFetch('/api/bootstrap', 'GET');
+      useDbBackend = true;
+
+      if (data.siteSettings) writeStorage(SITE_SETTINGS_KEY, JSON.stringify(data.siteSettings));
+      if (data.subjects) writeStorage(SUBJECTS_KEY, JSON.stringify(data.subjects));
+      if (data.unitNotes) writeStorage(UNIT_NOTES_OVERRIDE_KEY, JSON.stringify(data.unitNotes));
+      if (data.announcements) writeStorage(ANNOUNCEMENTS_KEY, JSON.stringify(data.announcements));
+      writeStorage(HIDE_DEFAULT_ANN_KEY, String(Boolean(data.hideDefaultAnn)));
+      if (data.timetable) writeStorage(TIMETABLE_KEY, JSON.stringify(data.timetable));
+      if (data.customNotes) writeStorage(NOTES_KEY, JSON.stringify(data.customNotes));
+      if (data.customLinks) writeStorage(LINKS_KEY, JSON.stringify(data.customLinks));
+      if (data.fee) writeStorage(FEE_KEY, JSON.stringify(data.fee));
+
+      // Keep client session & progress in sync with SQLite session
+      if (data.user) {
+        setSession(data.user, true);
+        Object.keys(SUBJECT_TOTALS).forEach(function (subjKey) {
+          const serverMap = (data.progress && data.progress[subjKey]) || {};
+          writeStorage('bca-progress-' + data.user.userId + '-' + subjKey, JSON.stringify(serverMap));
+        });
+      } else if (getSession() && getCurrentFile() !== 'login.html') {
+        clearSession();
+        window.location.replace('login.html?next=' + encodeURIComponent(getCurrentFile()));
+        return;
+      }
+
+      applyAllLivePortalData();
+      renderAuthControls();
+      if (reloadSubjectCheckboxes) reloadSubjectCheckboxes();
+      else syncAllProgressDisplays();
+      if (refreshAuthPageView) refreshAuthPageView();
+      if (refreshAdminWorkspace) refreshAdminWorkspace();
+    } catch (e) {
+      useDbBackend = false;
+    }
+  })();
+
+  // ========================================================================
+  // 14. Back-to-Top Button
   // ========================================================================
 
   const backToTop = document.getElementById('backToTop');
