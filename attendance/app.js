@@ -776,7 +776,7 @@
     if (cleanPath === '/api/attendance/my') {
       const [records, classes] = await Promise.all([
         sbFetch('/rest/v1/att_records?user_id=eq.' + user.id + '&order=id.desc'),
-        sbFetch('/rest/v1/att_classes?select=id,course_code,title,room_name')
+        sbFetch('/rest/v1/att_classes?select=id,course_code,title,room_name,classroom_lat,classroom_lng')
       ]);
       const out = (records || []).map(function (r) {
         const c = (classes || []).find(function (x) { return x.id === r.class_id; }) || {};
@@ -835,7 +835,7 @@
       const [records, users, classes] = await Promise.all([
         sbFetch(recUrl),
         sbFetch('/rest/v1/att_users?select=id,name,roll_no,email'),
-        sbFetch('/rest/v1/att_classes?select=id,course_code,title,room_name')
+        sbFetch('/rest/v1/att_classes?select=id,course_code,title,room_name,classroom_lat,classroom_lng')
       ]);
 
       const out = (records || [])
@@ -1001,8 +1001,45 @@
     }
   });
 
+  let teacherRefreshTimer = null;
+
+  function stopTeacherAutoRefresh() {
+    if (teacherRefreshTimer) {
+      clearInterval(teacherRefreshTimer);
+      teacherRefreshTimer = null;
+    }
+  }
+
+  function startTeacherAutoRefresh() {
+    stopTeacherAutoRefresh();
+    if (!currentUser || currentUser.role !== 'teacher') return;
+    teacherRefreshTimer = setInterval(function () {
+      const teacherPanel = document.querySelector('[data-view-panel="teacher"]');
+      if (teacherPanel && !teacherPanel.hidden) {
+        loadAllAttendance();
+      }
+    }, 15000);
+  }
+
+  function switchWorkspaceTab(target) {
+    document.querySelectorAll('[data-view-tab]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.viewTab === target);
+    });
+    document.querySelectorAll('[data-view-panel]').forEach(function (p) {
+      p.hidden = p.dataset.viewPanel !== target;
+    });
+    if (target === 'history') loadMyAttendance();
+    if (target === 'teacher') {
+      loadAllAttendance();
+      startTeacherAutoRefresh();
+    } else {
+      stopTeacherAutoRefresh();
+    }
+  }
+
   document.getElementById('logoutBtn').addEventListener('click', async function () {
     stopCamera();
+    stopTeacherAutoRefresh();
     await api('/api/auth/logout', { method: 'POST' }).catch(function () {});
     currentUser = null;
     appTopbar.hidden = true;
@@ -1052,15 +1089,7 @@
 
   document.querySelectorAll('[data-view-tab]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      const target = btn.dataset.viewTab;
-      document.querySelectorAll('[data-view-tab]').forEach(function (b) {
-        b.classList.toggle('active', b === btn);
-      });
-      document.querySelectorAll('[data-view-panel]').forEach(function (p) {
-        p.hidden = p.dataset.viewPanel !== target;
-      });
-      if (target === 'history') loadMyAttendance();
-      if (target === 'teacher') loadAllAttendance();
+      switchWorkspaceTab(btn.dataset.viewTab);
     });
   });
 
@@ -1305,13 +1334,51 @@
 
   const photoModal = document.getElementById('photoModal');
   const modalImg = document.getElementById('modalImg');
+  const modalPhotoFallback = document.getElementById('modalPhotoFallback');
   const modalCaption = document.getElementById('modalCaption');
-  document.getElementById('closeModalBtn').addEventListener('click', function () {
+  const modalMapFrame = document.getElementById('modalMapFrame');
+  const modalMeta = document.getElementById('modalMeta');
+  const modalMapLink = document.getElementById('modalMapLink');
+
+  function closePhotoModal() {
     photoModal.hidden = true;
-  });
+    modalMapFrame.src = 'about:blank';
+  }
+
+  document.getElementById('closeModalBtn').addEventListener('click', closePhotoModal);
   photoModal.addEventListener('click', function (e) {
-    if (e.target === photoModal) photoModal.hidden = true;
+    if (e.target === photoModal) closePhotoModal();
   });
+
+  function openProofModal(r, imgUrl, titleText) {
+    const latNum = Number(r.student_lat);
+    const lngNum = Number(r.student_lng);
+    const hasCoords = Number.isFinite(latNum) && Number.isFinite(lngNum);
+    const coordsText = hasCoords ? latNum.toFixed(6) + ', ' + lngNum.toFixed(6) : 'Unavailable';
+    const accText = Number(r.accuracy_meters) > 0 ? '±' + Math.round(Number(r.accuracy_meters)) + 'm' : 'N/A';
+    const mapUrl = hasCoords ? 'https://www.google.com/maps?q=' + latNum + ',' + lngNum : '#';
+    const embedUrl = hasCoords ? 'https://maps.google.com/maps?q=' + latNum + ',' + lngNum + '&z=18&output=embed' : 'about:blank';
+
+    modalCaption.textContent = titleText + ' — ' + r.marked_at;
+    modalPhotoFallback.hidden = !imgUrl ? false : true;
+    modalImg.hidden = !imgUrl;
+    if (imgUrl) {
+      modalImg.src = imgUrl;
+      modalImg.onerror = function () {
+        modalImg.hidden = true;
+        modalPhotoFallback.hidden = false;
+      };
+    }
+
+    modalMapFrame.src = embedUrl;
+    modalMapLink.href = mapUrl;
+    modalMeta.innerHTML =
+      '<div><strong>Subject:</strong> ' + escapeHtml((r.course_code || '') + ' • ' + (r.class_title || '')) + '</div>' +
+      '<div><strong>Classroom:</strong> ' + escapeHtml(r.room_name || '') + ' (' + Number(r.distance_meters).toFixed(1) + 'm away)</div>' +
+      '<div><strong>GPS Coordinates:</strong> <code>' + escapeHtml(coordsText) + '</code> (Accuracy: ' + escapeHtml(accText) + ')</div>' +
+      '<div><strong>Marked At:</strong> ' + escapeHtml(r.marked_at || '') + ' • <strong>Status:</strong> ' + escapeHtml(r.status || 'Present') + '</div>';
+    photoModal.hidden = false;
+  }
 
   async function resolvePhotoSrc(record) {
     if (record.photo_url) {
@@ -1334,15 +1401,20 @@
       const card = document.createElement('article');
       card.className = 'record-card';
       const imgUrl = await resolvePhotoSrc(r);
-      const mapUrl = 'https://www.google.com/maps?q=' + r.student_lat + ',' + r.student_lng;
+      const latNum = Number(r.student_lat);
+      const lngNum = Number(r.student_lng);
+      const hasCoords = Number.isFinite(latNum) && Number.isFinite(lngNum);
+      const coordsLabel = hasCoords ? latNum.toFixed(6) + ', ' + lngNum.toFixed(6) : 'Unavailable';
+      const accLabel = Number(r.accuracy_meters) > 0 ? ' (±' + Math.round(Number(r.accuracy_meters)) + 'm)' : '';
+      const mapUrl = hasCoords ? 'https://www.google.com/maps?q=' + latNum + ',' + lngNum : '#';
       const titleText = isTeacherView
         ? r.student_name + ' (' + r.roll_no + ')'
         : r.course_code + ' • ' + r.class_title;
 
       card.innerHTML =
-        '<img src="' +
-        imgUrl +
-        '" alt="Attendance photo">' +
+        (imgUrl
+          ? '<img src="' + imgUrl + '" alt="Attendance photo" loading="lazy">'
+          : '<div class="photo-missing">📷 Photo unavailable on this device</div>') +
         '<div class="record-body">' +
         '<strong>' +
         escapeHtml(titleText) +
@@ -1355,12 +1427,16 @@
         escapeHtml(r.room_name) +
         ' (' +
         Number(r.distance_meters).toFixed(1) +
-        'm)</span>' +
+        'm away)</span>' +
+        '<span class="gps-chip">🛰️ ' +
+        escapeHtml(coordsLabel + accLabel) +
+        '</span>' +
         '<div class="record-actions">' +
         '<span class="badge badge-ok">' +
         escapeHtml(r.status) +
         '</span>' +
         '<div class="btn-row">' +
+        '<button type="button" class="btn btn-outline btn-sm inspect-rec-btn">🔍 Proof</button>' +
         '<a href="' +
         mapUrl +
         '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🗺️ Map</a>' +
@@ -1369,11 +1445,25 @@
         '</div>' +
         '</div>';
 
-      card.querySelector('img').addEventListener('click', function () {
-        modalImg.src = imgUrl;
-        modalCaption.textContent = titleText + ' — ' + r.marked_at;
-        photoModal.hidden = false;
-      });
+      const cardImg = card.querySelector('img');
+      if (cardImg) {
+        cardImg.addEventListener('error', function () {
+          const fallbackDiv = document.createElement('div');
+          fallbackDiv.className = 'photo-missing';
+          fallbackDiv.textContent = '📷 Live photo failed to load';
+          cardImg.replaceWith(fallbackDiv);
+        });
+        cardImg.addEventListener('click', function () {
+          openProofModal(r, imgUrl, titleText);
+        });
+      }
+
+      const inspectBtn = card.querySelector('.inspect-rec-btn');
+      if (inspectBtn) {
+        inspectBtn.addEventListener('click', function () {
+          openProofModal(r, imgUrl, titleText);
+        });
+      }
 
       const delBtn = card.querySelector('.del-rec-btn');
       if (delBtn) {
@@ -1590,9 +1680,23 @@
     if (backendMode === 'sqlite') return;
     e.preventDefault();
     const res = await api('/api/attendance/all' + (exportCsvLink.search || ''), { method: 'GET' });
-    const rows = [['Date', 'Marked At', 'Roll No', 'Student Name', 'Course Code', 'Subject', 'Room', 'Distance (m)', 'Status']];
+    const rows = [['Date', 'Marked At', 'Roll No', 'Student Name', 'Course Code', 'Subject', 'Room', 'Distance (m)', 'GPS Latitude', 'GPS Longitude', 'Accuracy (m)', 'Status', 'Photo URL']];
     res.records.forEach(function (r) {
-      rows.push([r.date_str, r.marked_at, r.roll_no, r.student_name, r.course_code, r.class_title, r.room_name, r.distance_meters, r.status]);
+      rows.push([
+        r.date_str,
+        r.marked_at,
+        r.roll_no,
+        r.student_name,
+        r.course_code,
+        r.class_title,
+        r.room_name,
+        r.distance_meters,
+        r.student_lat,
+        r.student_lng,
+        r.accuracy_meters,
+        r.status,
+        r.photo_url || r.photo_filename || ''
+      ]);
     });
     const csvContent = rows
       .map(function (row) {
@@ -1625,10 +1729,44 @@
     exportCsvLink.href = './api/attendance/export' + (exportParams.toString() ? '?' + exportParams.toString() : '');
 
     const res = await api('/api/attendance/all?' + params.toString());
-    await renderRecordCards(document.getElementById('allRecordsGrid'), res.records, true);
+    const records = res.records || [];
+
+    const uniqueStudents = new Set();
+    let photoCount = 0;
+    let distSum = 0;
+    records.forEach(function (r) {
+      uniqueStudents.add(r.roll_no || r.user_id);
+      if (r.photo_url || r.photo_filename) photoCount++;
+      distSum += Number(r.distance_meters || 0);
+    });
+    const avgDist = records.length ? (distSum / records.length).toFixed(1) + 'm' : '—';
+
+    document.getElementById('tRecCount').textContent = String(records.length);
+    document.getElementById('tStudentCount').textContent = String(uniqueStudents.size);
+    document.getElementById('tPhotoCount').textContent = String(photoCount);
+    document.getElementById('tAvgDist').textContent = avgDist;
+    const syncEl = document.getElementById('teacherSyncStatus');
+    if (syncEl) syncEl.textContent = 'Live synced at ' + new Date().toLocaleTimeString();
+
+    await renderRecordCards(document.getElementById('allRecordsGrid'), records, true);
   }
 
+  let searchFilterDebounce = null;
   document.getElementById('loadAllLogsBtn').addEventListener('click', loadAllAttendance);
+  filterClassSelect.addEventListener('change', loadAllAttendance);
+  filterDateInput.addEventListener('change', loadAllAttendance);
+  filterSearchInput.addEventListener('input', function () {
+    clearTimeout(searchFilterDebounce);
+    searchFilterDebounce = setTimeout(loadAllAttendance, 200);
+  });
+  document.getElementById('filterTodayBtn').addEventListener('click', function () {
+    filterDateInput.value = todayStr();
+    loadAllAttendance();
+  });
+  document.getElementById('filterAllDatesBtn').addEventListener('click', function () {
+    filterDateInput.value = '';
+    loadAllAttendance();
+  });
 
   // ======================================================================
   // Initialization & Backend Auto-Detection
@@ -1692,6 +1830,11 @@
     document.getElementById('teacherTabBtn').hidden = user.role !== 'teacher';
     await loadClasses();
     await loadMyAttendance();
+    if (user.role === 'teacher') {
+      switchWorkspaceTab('teacher');
+    } else {
+      switchWorkspaceTab('mark');
+    }
   }
 
   // Cloud DB Setup Modal Wiring

@@ -308,13 +308,36 @@
 
       <article class="panel" style="margin-top:18px;">
         <div class="panel-head">
-          <h2>All Students Attendance &amp; Live Photos</h2>
+          <div>
+            <h2>All Students Attendance, Live Photos &amp; Locations</h2>
+            <span class="muted" id="teacherSyncStatus" style="font-size:0.8rem;">Auto-syncs every 15s</span>
+          </div>
           <div class="btn-row">
             <input type="search" id="filterSearchInput" placeholder="Search roll no or name...">
             <select id="filterClassSelect"></select>
             <input type="date" id="filterDateInput">
-            <button type="button" class="btn btn-outline btn-sm" id="loadAllLogsBtn">Filter</button>
+            <button type="button" class="btn btn-outline btn-sm" id="filterTodayBtn">Today</button>
+            <button type="button" class="btn btn-outline btn-sm" id="filterAllDatesBtn">All Dates</button>
+            <button type="button" class="btn btn-outline btn-sm" id="loadAllLogsBtn">🔄 Refresh</button>
             <a href="/api/attendance/export" id="exportCsvLink" class="btn btn-primary btn-sm">📥 Export CSV</a>
+          </div>
+        </div>
+        <div class="stats-strip" id="teacherStatsStrip">
+          <div class="stat-box">
+            <span class="muted">Records Shown</span>
+            <strong id="tRecCount">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="muted">Unique Students</span>
+            <strong id="tStudentCount">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="muted">Live Photos</span>
+            <strong id="tPhotoCount">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="muted">Avg Distance</span>
+            <strong id="tAvgDist">—</strong>
           </div>
         </div>
         <div id="allRecordsGrid" class="records-grid"></div>
@@ -322,14 +345,26 @@
     </section>
   </main>
 
-  <!-- Photo Zoom Modal -->
+  <!-- Live Photo & Location Inspector Modal -->
   <div class="modal" id="photoModal" hidden>
-    <div class="modal-box">
+    <div class="modal-box modal-box-wide">
       <div class="panel-head">
-        <strong id="modalCaption">Live Attendance Photo</strong>
+        <strong id="modalCaption">Live Attendance Photo &amp; Location</strong>
         <button type="button" class="btn btn-outline btn-sm" id="closeModalBtn">✕</button>
       </div>
-      <img id="modalImg" alt="Zoomed student attendance photo">
+      <div class="proof-grid">
+        <div class="proof-col">
+          <span class="muted" style="font-size:0.8rem;">Live Captured Camera Image</span>
+          <img id="modalImg" alt="Zoomed student attendance photo">
+          <div id="modalPhotoFallback" class="camera-placeholder" hidden>Live photo unavailable.</div>
+        </div>
+        <div class="proof-col">
+          <span class="muted" style="font-size:0.8rem;">Captured Student GPS Location</span>
+          <iframe id="modalMapFrame" class="proof-map-frame" title="Student GPS Location Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div id="modalMeta" class="proof-meta"></div>
+          <a id="modalMapLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">🗺️ Open Pin in Google Maps</a>
+        </div>
+      </div>
     </div>
   </div>
 
