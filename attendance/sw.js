@@ -1,8 +1,9 @@
-const CACHE_NAME = 'smart-attendance-v2';
+const CACHE_NAME = 'smart-attendance-v3';
 const APP_SHELL = [
   './',
   './index.html',
   './style.css',
+  './config.js',
   './app.js',
   './manifest.json',
   './icons/icon-192.png',
@@ -27,7 +28,12 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || url.pathname.includes('/api/') || url.pathname.includes('/uploads/')) {
+  if (
+    event.request.method !== 'GET' ||
+    url.origin !== self.location.origin ||
+    url.pathname.includes('/api/') ||
+    url.pathname.includes('/uploads/')
+  ) {
     return;
   }
   event.respondWith(

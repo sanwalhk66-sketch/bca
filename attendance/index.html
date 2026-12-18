@@ -27,6 +27,7 @@
 
       <div class="topbar-actions">
         <button type="button" class="btn btn-primary btn-sm" id="installAppBtn" hidden>📲 Install App</button>
+        <button type="button" class="btn btn-outline btn-sm" id="cloudDbTopBtn">☁️ Cloud DB</button>
         <button type="button" class="btn btn-outline btn-sm" id="changePwOpenBtn">🔑 Password</button>
         <button type="button" class="btn btn-outline btn-sm" id="themeToggle">🌙 Dark</button>
         <button type="button" class="btn btn-outline btn-sm" id="logoutBtn">Sign Out</button>
@@ -66,6 +67,10 @@
         <div class="demo-box">
           <p><strong>Student Demo:</strong> <code>student@dcsa.kuk</code> / <code>student123</code></p>
           <p><strong>Teacher/Admin Demo:</strong> <code>teacher@dcsa.kuk</code> / <code>teacher123</code></p>
+          <p style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span id="dbModeLabel">Checking database mode...</span>
+            <button type="button" class="btn btn-outline btn-sm" id="cloudDbAuthBtn">☁️ Connect Supabase DB</button>
+          </p>
         </div>
       </form>
 
@@ -350,6 +355,33 @@
     </div>
   </div>
 
+  <!-- Cloud Database Setup Modal (Supabase) -->
+  <div class="modal" id="cloudDbModal" hidden>
+    <div class="modal-box">
+      <div class="panel-head">
+        <strong>☁️ Connect Shared Cloud Database (Supabase)</strong>
+        <button type="button" class="btn btn-outline btn-sm" id="closeCloudModalBtn">✕</button>
+      </div>
+      <p class="muted">Run <code>supabase_schema.sql</code> in your Supabase SQL Editor, then paste your Project URL and Anon Key below so GitHub Pages shares data across all phones.</p>
+      <div id="cloudMsg" class="alert" hidden></div>
+      <form id="cloudDbForm" class="stack-form">
+        <div class="field">
+          <label for="sbUrlInput">Supabase Project URL</label>
+          <input type="url" id="sbUrlInput" placeholder="https://yourproject.supabase.co" required>
+        </div>
+        <div class="field">
+          <label for="sbKeyInput">Supabase Anon Key</label>
+          <input type="text" id="sbKeyInput" placeholder="eyJhbGciOi..." required>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Save &amp; Connect Cloud DB</button>
+          <button type="button" class="btn btn-outline" id="disconnectCloudBtn">Disconnect</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

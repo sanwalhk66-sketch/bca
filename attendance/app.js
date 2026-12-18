@@ -6,7 +6,7 @@
   let currentGps = null; // { lat, lng, accuracy, distance, inside }
   let capturedPhotoUrl = null;
   let cameraStream = null;
-  let useLocalMode = false;
+  let backendMode = 'local'; // 'sqlite' | 'supabase' | 'local'
 
   // Theme Toggle
   const themeToggle = document.getElementById('themeToggle');
@@ -500,8 +500,379 @@
     throw new Error('Unknown local API endpoint: ' + cleanPath);
   }
 
+  // ======================================================================
+  // Supabase Cloud Database Engine (PostgreSQL + Storage)
+  // ======================================================================
+
+  const CLOUD_CFG_KEY = 'att-supabase-cfg';
+  const CLOUD_SESS_KEY = 'att-supabase-session';
+
+  function getCloudConfig() {
+    const saved = readJson(CLOUD_CFG_KEY, null);
+    if (saved && saved.supabaseUrl && saved.supabaseAnonKey) {
+      return {
+        supabaseUrl: saved.supabaseUrl.replace(/\/+$/, ''),
+        supabaseAnonKey: saved.supabaseAnonKey.trim()
+      };
+    }
+    const globalCfg = window.ATTENDANCE_CLOUD_CONFIG || {};
+    if (globalCfg.supabaseUrl && globalCfg.supabaseAnonKey) {
+      return {
+        supabaseUrl: String(globalCfg.supabaseUrl).replace(/\/+$/, ''),
+        supabaseAnonKey: String(globalCfg.supabaseAnonKey).trim()
+      };
+    }
+    return null;
+  }
+
+  async function sbFetch(relPath, options) {
+    const cfg = getCloudConfig();
+    if (!cfg) throw new Error('Supabase is not configured.');
+    const opts = options || {};
+    const headers = Object.assign(
+      {
+        apikey: cfg.supabaseAnonKey,
+        Authorization: 'Bearer ' + cfg.supabaseAnonKey,
+        'Content-Type': 'application/json'
+      },
+      opts.headers || {}
+    );
+    const res = await fetch(cfg.supabaseUrl + relPath, Object.assign({}, opts, { headers: headers }));
+    const text = await res.text();
+    let data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch (e) {
+      data = null;
+    }
+    if (!res.ok) {
+      const msg = (data && (data.message || data.error || data.hint)) || text || 'Supabase request failed (' + res.status + ')';
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  async function uploadPhotoToSupabase(filename, dataUrl) {
+    const cfg = getCloudConfig();
+    const parts = dataUrl.split(',');
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    const binStr = atob(parts[1]);
+    const bytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+    const blob = new Blob([bytes], { type: mime });
+
+    const uploadRes = await fetch(cfg.supabaseUrl + '/storage/v1/object/attendance-photos/' + encodeURIComponent(filename), {
+      method: 'POST',
+      headers: {
+        apikey: cfg.supabaseAnonKey,
+        Authorization: 'Bearer ' + cfg.supabaseAnonKey,
+        'Content-Type': mime,
+        'x-upsert': 'true'
+      },
+      body: blob
+    });
+    if (uploadRes.ok) {
+      return cfg.supabaseUrl + '/storage/v1/object/public/attendance-photos/' + encodeURIComponent(filename);
+    }
+    // Fallback: store compact data URL directly if bucket permissions were skipped
+    return dataUrl;
+  }
+
+  function getCloudSessionUser() {
+    return readJson(CLOUD_SESS_KEY, null);
+  }
+
+  async function supabaseApi(path, options) {
+    const method = ((options && options.method) || 'GET').toUpperCase();
+    const body = options && options.body ? JSON.parse(options.body) : {};
+    const urlObj = new URL(path, 'http://cloud');
+    const cleanPath = urlObj.pathname;
+    const today = todayStr();
+
+    if (cleanPath === '/api/auth/me') {
+      const u = getCloudSessionUser();
+      if (!u) throw new Error('Not signed in');
+      return { user: u };
+    }
+
+    if (cleanPath === '/api/auth/login' && method === 'POST') {
+      const iden = (body.identifier || '').trim().toLowerCase();
+      const pwHash = await hashPw(body.password || '');
+      const rows = await sbFetch(
+        '/rest/v1/att_users?or=(email.ilike.' + encodeURIComponent(iden) + ',roll_no.ilike.' + encodeURIComponent(iden) + ')&select=id,name,roll_no,email,role,password_hash'
+      );
+      const match = Array.isArray(rows) ? rows[0] : null;
+      if (!match || match.password_hash !== pwHash) {
+        throw new Error('Invalid credentials.');
+      }
+      const userObj = { id: match.id, name: match.name, roll_no: match.roll_no, email: match.email, role: match.role };
+      writeJson(CLOUD_SESS_KEY, userObj);
+      return { user: userObj };
+    }
+
+    if (cleanPath === '/api/auth/register' && method === 'POST') {
+      const name = (body.name || '').trim();
+      const roll = (body.roll_no || '').trim();
+      const email = (body.email || '').trim().toLowerCase();
+      const pw = body.password || '';
+      if (!name || !roll || !email || pw.length < 6) {
+        throw new Error('Name, roll number, email, and password (min 6 chars) are required.');
+      }
+      const pwHash = await hashPw(pw);
+      const inserted = await sbFetch('/rest/v1/att_users', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({ name: name, roll_no: roll, email: email, role: 'student', password_hash: pwHash })
+      });
+      const created = Array.isArray(inserted) ? inserted[0] : inserted;
+      const userObj = { id: created.id, name: created.name, roll_no: created.roll_no, email: created.email, role: created.role };
+      writeJson(CLOUD_SESS_KEY, userObj);
+      return { user: userObj };
+    }
+
+    if (cleanPath === '/api/auth/logout' && method === 'POST') {
+      localStorage.removeItem(CLOUD_SESS_KEY);
+      return { ok: true };
+    }
+
+    if (cleanPath === '/api/auth/change-password' && method === 'POST') {
+      const u = getCloudSessionUser();
+      if (!u) throw new Error('Authentication required.');
+      if ((body.new_password || '').length < 6) throw new Error('New password must be at least 6 characters.');
+      const curHash = await hashPw(body.current_password || '');
+      const rows = await sbFetch('/rest/v1/att_users?id=eq.' + u.id + '&select=id,password_hash');
+      if (!rows || !rows[0] || rows[0].password_hash !== curHash) {
+        throw new Error('Current password is incorrect.');
+      }
+      const newHash = await hashPw(body.new_password);
+      await sbFetch('/rest/v1/att_users?id=eq.' + u.id, {
+        method: 'PATCH',
+        body: JSON.stringify({ password_hash: newHash })
+      });
+      return { ok: true };
+    }
+
+    const user = getCloudSessionUser();
+    if (!user) throw new Error('Authentication required.');
+
+    if (cleanPath === '/api/classes' && method === 'GET') {
+      const [classes, myToday] = await Promise.all([
+        sbFetch('/rest/v1/att_classes?order=id.asc'),
+        sbFetch('/rest/v1/att_records?user_id=eq.' + user.id + '&date_str=eq.' + encodeURIComponent(today) + '&select=class_id,marked_at,distance_meters,photo_url')
+      ]);
+      const out = (classes || []).map(function (c) {
+        const copy = Object.assign({}, c);
+        copy.pin_required = Boolean(c.session_pin);
+        if (user.role !== 'teacher') delete copy.session_pin;
+        copy.marked_today = (myToday || []).find(function (m) { return m.class_id === c.id; }) || null;
+        return copy;
+      });
+      return { classes: out, today: today };
+    }
+
+    if (cleanPath === '/api/classes' && method === 'POST') {
+      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      const inserted = await sbFetch('/rest/v1/att_classes', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          course_code: body.course_code,
+          title: body.title,
+          teacher_name: user.name,
+          room_name: body.room_name || 'Classroom',
+          classroom_lat: Number(body.classroom_lat),
+          classroom_lng: Number(body.classroom_lng),
+          radius_meters: Number(body.radius_meters || 50),
+          active: true,
+          session_pin: ''
+        })
+      });
+      return { id: inserted[0].id, ok: true };
+    }
+
+    if (cleanPath === '/api/classes/set-all-location' && method === 'PUT') {
+      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      await sbFetch('/rest/v1/att_classes?id=gt.0', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          classroom_lat: Number(body.classroom_lat),
+          classroom_lng: Number(body.classroom_lng),
+          radius_meters: Number(body.radius_meters || 50)
+        })
+      });
+      return { ok: true };
+    }
+
+    const locMatch = cleanPath.match(/^\/api\/classes\/(\d+)\/location$/);
+    if (locMatch && method === 'PUT') {
+      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      await sbFetch('/rest/v1/att_classes?id=eq.' + locMatch[1], {
+        method: 'PATCH',
+        body: JSON.stringify({
+          classroom_lat: Number(body.classroom_lat),
+          classroom_lng: Number(body.classroom_lng),
+          radius_meters: Number(body.radius_meters || 50),
+          room_name: body.room_name,
+          active: Boolean(body.active)
+        })
+      });
+      return { ok: true };
+    }
+
+    const sessMatch = cleanPath.match(/^\/api\/classes\/(\d+)\/session$/);
+    if (sessMatch && method === 'POST') {
+      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      const cid = Number(sessMatch[1]);
+      const active = Boolean(body.active);
+      const pin = body.generate_pin ? String(Math.floor(1000 + Math.random() * 9000)) : (body.session_pin || '');
+      await sbFetch('/rest/v1/att_classes?id=eq.' + cid, {
+        method: 'PATCH',
+        body: JSON.stringify({ active: active, session_pin: pin })
+      });
+      if (active) {
+        await sbFetch('/rest/v1/att_class_sessions?on_conflict=class_id,date_str', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=ignore-duplicates' },
+          body: JSON.stringify({ class_id: cid, date_str: today })
+        }).catch(function () {});
+      }
+      return { ok: true, active: active, session_pin: pin };
+    }
+
+    const delClsMatch = cleanPath.match(/^\/api\/classes\/(\d+)$/);
+    if (delClsMatch && method === 'DELETE') {
+      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      await sbFetch('/rest/v1/att_classes?id=eq.' + delClsMatch[1], { method: 'DELETE' });
+      return { ok: true };
+    }
+
+    if (cleanPath === '/api/attendance/mark' && method === 'POST') {
+      const cid = Number(body.class_id);
+      if (!body.photo_data_url || !body.photo_data_url.startsWith('data:image/')) {
+        throw new Error('Live camera photo is required.');
+      }
+      const filename = 'att_u' + user.id + '_c' + cid + '_' + Date.now() + '.jpg';
+      const photoUrl = await uploadPhotoToSupabase(filename, body.photo_data_url);
+      const markedAt = new Date().toLocaleString();
+
+      const rec = await sbFetch('/rest/v1/rpc/mark_attendance_geofenced', {
+        method: 'POST',
+        body: JSON.stringify({
+          p_user_id: user.id,
+          p_class_id: cid,
+          p_lat: Number(body.lat),
+          p_lng: Number(body.lng),
+          p_accuracy: Number(body.accuracy || 0),
+          p_pin: String(body.session_pin || ''),
+          p_photo_url: photoUrl,
+          p_date_str: today,
+          p_marked_at: markedAt
+        })
+      });
+      return { ok: true, record: rec };
+    }
+
+    if (cleanPath === '/api/attendance/my') {
+      const [records, classes] = await Promise.all([
+        sbFetch('/rest/v1/att_records?user_id=eq.' + user.id + '&order=id.desc'),
+        sbFetch('/rest/v1/att_classes?select=id,course_code,title,room_name')
+      ]);
+      const out = (records || []).map(function (r) {
+        const c = (classes || []).find(function (x) { return x.id === r.class_id; }) || {};
+        return Object.assign({}, r, { course_code: c.course_code || '', class_title: c.title || '', room_name: c.room_name || '' });
+      });
+      return { records: out };
+    }
+
+    if (cleanPath === '/api/attendance/stats') {
+      const [classes, sessions, records] = await Promise.all([
+        sbFetch('/rest/v1/att_classes?order=id.asc&select=id,course_code,title,room_name'),
+        sbFetch('/rest/v1/att_class_sessions?select=class_id,date_str'),
+        sbFetch('/rest/v1/att_records?select=user_id,class_id,date_str')
+      ]);
+      let totalAtt = 0;
+      let totalCond = 0;
+      const subjects = (classes || []).map(function (c) {
+        const dates = new Set();
+        (sessions || []).filter(function (s) { return s.class_id === c.id; }).forEach(function (s) { dates.add(s.date_str); });
+        (records || []).filter(function (r) { return r.class_id === c.id; }).forEach(function (r) { dates.add(r.date_str); });
+        const conducted = dates.size;
+        const attended = (records || []).filter(function (r) { return r.user_id === user.id && r.class_id === c.id; }).length;
+        const pct = conducted > 0 ? Math.round((attended / conducted) * 1000) / 10 : 100;
+        const needed = conducted > 0 && pct < 75 ? Math.max(0, 3 * conducted - 4 * attended) : 0;
+        totalAtt += attended;
+        totalCond += conducted;
+        return {
+          class_id: c.id,
+          course_code: c.course_code,
+          title: c.title,
+          room_name: c.room_name,
+          attended: attended,
+          conducted: conducted,
+          percentage: pct,
+          eligible: conducted === 0 || pct >= 75,
+          needed_for_75: needed
+        };
+      });
+      const overallPct = totalCond > 0 ? Math.round((totalAtt / totalCond) * 1000) / 10 : 100;
+      return {
+        overall: { attended: totalAtt, conducted: totalCond, percentage: overallPct, eligible: totalCond === 0 || overallPct >= 75 },
+        subjects: subjects
+      };
+    }
+
+    if (cleanPath === '/api/attendance/all') {
+      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      const cid = urlObj.searchParams.get('class_id');
+      const d = urlObj.searchParams.get('date');
+      const q = (urlObj.searchParams.get('search') || '').trim().toLowerCase();
+
+      let recUrl = '/rest/v1/att_records?order=id.desc';
+      if (cid) recUrl += '&class_id=eq.' + Number(cid);
+      if (d) recUrl += '&date_str=eq.' + encodeURIComponent(d);
+
+      const [records, users, classes] = await Promise.all([
+        sbFetch(recUrl),
+        sbFetch('/rest/v1/att_users?select=id,name,roll_no,email'),
+        sbFetch('/rest/v1/att_classes?select=id,course_code,title,room_name')
+      ]);
+
+      const out = (records || [])
+        .map(function (r) {
+          const u = (users || []).find(function (x) { return x.id === r.user_id; }) || {};
+          const c = (classes || []).find(function (x) { return x.id === r.class_id; }) || {};
+          return Object.assign({}, r, {
+            student_name: u.name || 'Student',
+            roll_no: u.roll_no || '',
+            email: u.email || '',
+            course_code: c.course_code || '',
+            class_title: c.title || '',
+            room_name: c.room_name || ''
+          });
+        })
+        .filter(function (r) {
+          if (q && !(r.student_name.toLowerCase().includes(q) || r.roll_no.toLowerCase().includes(q))) return false;
+          return true;
+        });
+      return { records: out };
+    }
+
+    const delRecMatch = cleanPath.match(/^\/api\/attendance\/(\d+)$/);
+    if (delRecMatch && method === 'DELETE') {
+      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      await sbFetch('/rest/v1/att_records?id=eq.' + delRecMatch[1], { method: 'DELETE' });
+      return { ok: true };
+    }
+
+    throw new Error('Unknown Supabase API endpoint: ' + cleanPath);
+  }
+
   async function api(path, options) {
-    if (useLocalMode) {
+    if (backendMode === 'supabase') {
+      return supabaseApi(path, options);
+    }
+    if (backendMode === 'local') {
       return localApi(path, options);
     }
     const clean = path.startsWith('/') ? '.' + path : path;
@@ -942,11 +1313,14 @@
     if (e.target === photoModal) photoModal.hidden = true;
   });
 
-  async function resolvePhotoSrc(filename) {
-    if (useLocalMode) {
-      return await loadPhotoLocal(filename);
+  async function resolvePhotoSrc(record) {
+    if (record.photo_url) {
+      return record.photo_url;
     }
-    return './uploads/' + encodeURIComponent(filename);
+    if (backendMode === 'local') {
+      return await loadPhotoLocal(record.photo_filename);
+    }
+    return './uploads/' + encodeURIComponent(record.photo_filename);
   }
 
   async function renderRecordCards(container, records, isTeacherView) {
@@ -959,7 +1333,7 @@
     for (const r of records) {
       const card = document.createElement('article');
       card.className = 'record-card';
-      const imgUrl = await resolvePhotoSrc(r.photo_filename);
+      const imgUrl = await resolvePhotoSrc(r);
       const mapUrl = 'https://www.google.com/maps?q=' + r.student_lat + ',' + r.student_lng;
       const titleText = isTeacherView
         ? r.student_name + ' (' + r.roll_no + ')'
@@ -1213,9 +1587,9 @@
   });
 
   exportCsvLink.addEventListener('click', async function (e) {
-    if (!useLocalMode) return;
+    if (backendMode === 'sqlite') return;
     e.preventDefault();
-    const res = await localApi('/api/attendance/all' + (exportCsvLink.search || ''), { method: 'GET' });
+    const res = await api('/api/attendance/all' + (exportCsvLink.search || ''), { method: 'GET' });
     const rows = [['Date', 'Marked At', 'Roll No', 'Student Name', 'Course Code', 'Subject', 'Room', 'Distance (m)', 'Status']];
     res.records.forEach(function (r) {
       rows.push([r.date_str, r.marked_at, r.roll_no, r.student_name, r.course_code, r.class_title, r.room_name, r.distance_meters, r.status]);
@@ -1306,17 +1680,84 @@
     authScreen.hidden = true;
     appTopbar.hidden = false;
     appWorkspace.hidden = false;
+    const modeTag =
+      backendMode === 'supabase' ? ' [Cloud DB]' : backendMode === 'local' ? ' [Browser Mode]' : ' [SQLite]';
     document.getElementById('userBadgeSub').textContent =
       user.name +
       ' (' +
       user.roll_no +
       ') • ' +
       (user.role === 'teacher' ? 'Teacher/Admin' : 'Student') +
-      (useLocalMode ? ' [Browser Mode]' : '');
+      modeTag;
     document.getElementById('teacherTabBtn').hidden = user.role !== 'teacher';
     await loadClasses();
     await loadMyAttendance();
   }
+
+  // Cloud DB Setup Modal Wiring
+  const cloudDbModal = document.getElementById('cloudDbModal');
+  const cloudDbForm = document.getElementById('cloudDbForm');
+  const cloudMsg = document.getElementById('cloudMsg');
+  const dbModeLabel = document.getElementById('dbModeLabel');
+
+  function updateDbModeBadge() {
+    if (!dbModeLabel) return;
+    if (backendMode === 'sqlite') {
+      dbModeLabel.textContent = 'DB: Python SQLite (localhost)';
+    } else if (backendMode === 'supabase') {
+      dbModeLabel.textContent = 'DB: Supabase Cloud ✅';
+    } else {
+      dbModeLabel.textContent = 'DB: Browser Storage (local)';
+    }
+  }
+
+  function openCloudModal() {
+    hideAlert(cloudMsg);
+    const cfg = getCloudConfig();
+    document.getElementById('sbUrlInput').value = (cfg && cfg.supabaseUrl) || '';
+    document.getElementById('sbKeyInput').value = (cfg && cfg.supabaseAnonKey) || '';
+    cloudDbModal.hidden = false;
+  }
+
+  document.getElementById('cloudDbAuthBtn').addEventListener('click', openCloudModal);
+  document.getElementById('cloudDbTopBtn').addEventListener('click', openCloudModal);
+  document.getElementById('closeCloudModalBtn').addEventListener('click', function () {
+    cloudDbModal.hidden = true;
+  });
+  cloudDbModal.addEventListener('click', function (e) {
+    if (e.target === cloudDbModal) cloudDbModal.hidden = true;
+  });
+
+  cloudDbForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    hideAlert(cloudMsg);
+    const url = document.getElementById('sbUrlInput').value.trim().replace(/\/+$/, '');
+    const key = document.getElementById('sbKeyInput').value.trim();
+    try {
+      const testRes = await fetch(url + '/rest/v1/att_classes?select=id&limit=1', {
+        headers: { apikey: key, Authorization: 'Bearer ' + key }
+      });
+      if (!testRes.ok) {
+        throw new Error('Connection failed (' + testRes.status + '). Did you run supabase_schema.sql?');
+      }
+      writeJson(CLOUD_CFG_KEY, { supabaseUrl: url, supabaseAnonKey: key });
+      showAlert(cloudMsg, 'Connected to Supabase Cloud DB! Reloading...', 'ok');
+      setTimeout(function () {
+        window.location.reload();
+      }, 600);
+    } catch (err) {
+      showAlert(cloudMsg, err.message, 'err');
+    }
+  });
+
+  document.getElementById('disconnectCloudBtn').addEventListener('click', function () {
+    localStorage.removeItem(CLOUD_CFG_KEY);
+    localStorage.removeItem(CLOUD_SESS_KEY);
+    showAlert(cloudMsg, 'Disconnected Supabase Cloud DB. Reloading...', 'ok');
+    setTimeout(function () {
+      window.location.reload();
+    }, 500);
+  });
 
   async function detectBackend() {
     try {
@@ -1325,12 +1766,19 @@
       if (res.ok && ctype.includes('application/json')) {
         const data = await res.json();
         if (data && data.status === 'ok') {
-          useLocalMode = false;
+          backendMode = 'sqlite';
+          updateDbModeBadge();
           return;
         }
       }
     } catch (e) {}
-    useLocalMode = true;
+
+    if (getCloudConfig()) {
+      backendMode = 'supabase';
+    } else {
+      backendMode = 'local';
+    }
+    updateDbModeBadge();
   }
 
   (async function boot() {
