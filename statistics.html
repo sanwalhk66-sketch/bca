@@ -11,7 +11,17 @@
         if (localStorage.getItem('bca-theme') === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
-      } catch (e) {}
+        var raw = localStorage.getItem('bca-session') || sessionStorage.getItem('bca-session');
+        var sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.userId) {
+          document.documentElement.style.visibility = 'hidden';
+          var current = (window.location.pathname.split('/').pop() || 'index.html') + window.location.search;
+          window.location.replace('login.html?next=' + encodeURIComponent(current));
+        }
+      } catch (e) {
+        document.documentElement.style.visibility = 'hidden';
+        window.location.replace('login.html');
+      }
     })();
   </script>
 </head>
@@ -34,6 +44,7 @@
     </div>
 
     <div class="topbar-right">
+      <div id="authControls" class="auth-controls"></div>
       <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
         <span id="themeIcon">🌙</span>
         <span id="themeLabel">Dark</span>
@@ -51,6 +62,7 @@
           <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
           <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
           <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+          <li><a href="login.html"><span class="sidebar-link-main"><span>👤</span><span>Student Account</span></span></a></li>
         </ul>
       </div>
 
@@ -78,10 +90,16 @@
         <div class="page-header">
           <div>
             <h1>Introduction to Statistics</h1>
-            <p>BCA First Semester &bull; Introduction to Statistics &bull; 4 Units</p>
+            <p>BCA First Semester &bull; Course Code: B25-CIL-102 &bull; Course Type: MDC1</p>
+            <div class="meta-strip">
+              <span class="badge">Credits: 4 (Theory Only)</span>
+              <span class="badge">Max Marks: 100 (30 Int. + 70 Ext.)</span>
+              <span class="badge">60 Contact Hours</span>
+            </div>
           </div>
           <div class="page-header-actions">
-            <a href="notes.html" class="btn btn-outline">Quick Notes</a>
+            <a href="#study-notes" class="btn">Jump to Notes</a>
+            <a href="#reference-books" class="btn btn-outline">KUK Books</a>
           </div>
         </div>
       </div>
@@ -153,6 +171,131 @@
             <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-9"><span>Conditional probability</span></label></li>
           </ul>
         </article>
+      </section>
+
+      <!-- Detailed Study Notes from KUK Prescribed Books -->
+      <section class="panel" id="study-notes" aria-label="Unit-wise study notes">
+        <div class="panel-header">
+          <div>
+            <h2>Unit-by-Unit Study Notes (KUK Prescribed Books)</h2>
+            <p class="card-meta">S. P. Gupta &bull; R.S. Bhardwaj &bull; R. A. Johnson &bull; Gupta &amp; Kapoor &bull; De Veaux</p>
+          </div>
+          <button type="button" class="btn" id="toggleUnitNotesBtn" aria-expanded="false" aria-controls="unitNotesContainer">
+            Open Unit-by-Unit Notes (Unit 1–4)
+          </button>
+        </div>
+
+        <div id="unitNotesContainer" class="unit-notes-drawer" hidden>
+          <div class="unit-selector-bar" role="tablist" aria-label="Select unit notes">
+            <button type="button" class="tab-btn active" data-unit-tab="1">Unit 1</button>
+            <button type="button" class="tab-btn" data-unit-tab="2">Unit 2</button>
+            <button type="button" class="tab-btn" data-unit-tab="3">Unit 3</button>
+            <button type="button" class="tab-btn" data-unit-tab="4">Unit 4</button>
+            <button type="button" class="tab-btn" data-unit-tab="all">All Units</button>
+          </div>
+
+          <div class="study-notes-grid single-unit">
+            <article class="study-note-card" data-unit="1">
+            <h3>Unit 1: Basics of Statistics &amp; Data Classification</h3>
+            <p><strong>Reference:</strong> S. P. Gupta, <em>Statistical Methods</em></p>
+            <ul>
+              <li><strong>Descriptive vs Inferential:</strong> <em>Descriptive</em> summarizes data (tables, mean, SD); <em>Inferential</em> draws conclusions about a population from a sample.</li>
+              <li><strong>Data Types:</strong> <em>Qualitative</em> (categorical: gender, grade) vs <em>Quantitative</em> (numerical); <em>Discrete</em> (countable integers) vs <em>Continuous</em> (measurable intervals).</li>
+              <li><strong>Levels of Measurement:</strong>
+                <ul>
+                  <li><strong>Nominal:</strong> Labels only (e.g., roll no, blood group).</li>
+                  <li><strong>Ordinal:</strong> Ranked order, unequal intervals (e.g., grades A/B/C).</li>
+                  <li><strong>Interval:</strong> Equal intervals, no true zero (e.g., &deg;C temperature).</li>
+                  <li><strong>Ratio:</strong> Equal intervals + true zero (e.g., height, marks, age).</li>
+                </ul>
+              </li>
+              <li><strong>Sampling Methods:</strong> Simple Random, Stratified (divide into homogeneous strata), Systematic (every <em>k</em>-th item).</li>
+            </ul>
+          </article>
+
+          <article class="study-note-card" data-unit="2">
+            <h3>Unit 2: Measures of Central Tendency</h3>
+            <p><strong>Reference:</strong> S. P. Gupta &amp; R.S. Bhardwaj</p>
+            <div class="formula-box">
+              <strong>Arithmetic Mean:</strong> &xbar; = (&Sigma;x) / N &nbsp;|&nbsp; Grouped: &xbar; = (&Sigma;fx) / N<br>
+              <strong>Weighted Mean:</strong> &xbar;<sub>w</sub> = (&Sigma;w&middot;x) / (&Sigma;w)<br>
+              <strong>Median (Grouped):</strong> L + [ (N/2 &minus; cf) / f ] &times; h<br>
+              <strong>Mode (Grouped):</strong> L + [ (f<sub>1</sub> &minus; f<sub>0</sub>) / (2f<sub>1</sub> &minus; f<sub>0</sub> &minus; f<sub>2</sub>) ] &times; h<br>
+              <strong>Empirical Relation:</strong> Mode &approx; 3 Median &minus; 2 Mean
+            </div>
+            <ul>
+              <li><strong>Mean:</strong> Uses every value, algebraically tractable, but sensitive to extreme outliers.</li>
+              <li><strong>Median:</strong> Positional average (50th percentile), unaffected by outliers, ideal for skewed data/open-ended classes.</li>
+              <li><strong>Mode:</strong> Most frequent value; useful for qualitative/nominal data and commercial sizing.</li>
+            </ul>
+          </article>
+
+          <article class="study-note-card" data-unit="3">
+            <h3>Unit 3: Dispersion &amp; Skewness</h3>
+            <p><strong>Reference:</strong> S. C. Gupta &amp; V. K. Kapoor</p>
+            <div class="formula-box">
+              <strong>Range:</strong> L &minus; S &nbsp;|&nbsp; <strong>Quartile Deviation (QD):</strong> (Q<sub>3</sub> &minus; Q<sub>1</sub>) / 2<br>
+              <strong>Mean Deviation:</strong> (&Sigma;|x &minus; &xbar;|) / N<br>
+              <strong>Standard Deviation (&sigma;):</strong> &radic;[ &Sigma;(x &minus; &xbar;)<sup>2</sup> / N ]<br>
+              <strong>Coefficient of Variation (CV):</strong> (&sigma; / &xbar;) &times; 100% (lower CV = more consistent)
+            </div>
+            <h4>Skewness (Asymmetry of Distribution)</h4>
+            <ul>
+              <li><strong>Positive Skew:</strong> Tail extends right (Mean &gt; Median &gt; Mode). <strong>Negative Skew:</strong> Tail extends left (Mean &lt; Median &lt; Mode).</li>
+              <li><strong>Karl Pearson's Skewness:</strong> Sk<sub>p</sub> = (Mean &minus; Mode) / &sigma; &nbsp;or&nbsp; 3(Mean &minus; Median) / &sigma;.</li>
+              <li><strong>Bowley's Skewness:</strong> Sk<sub>B</sub> = (Q<sub>3</sub> + Q<sub>1</sub> &minus; 2 Median) / (Q<sub>3</sub> &minus; Q<sub>1</sub>).</li>
+            </ul>
+          </article>
+
+          <article class="study-note-card" data-unit="4">
+            <h3>Unit 4: Correlation, Regression &amp; Probability</h3>
+            <p><strong>Reference:</strong> Gupta &amp; Kapoor; De Veaux, Velleman &amp; Bock</p>
+            <div class="formula-box">
+              <strong>Karl Pearson's r:</strong> r = &Sigma;(x&minus;&xbar;)(y&minus;&ybar;) / &radic;[ &Sigma;(x&minus;&xbar;)<sup>2</sup> &middot; &Sigma;(y&minus;&ybar;)<sup>2</sup> ], &nbsp;&minus;1 &le; r &le; +1<br>
+              <strong>Spearman's Rank (&rho;):</strong> 1 &minus; [ 6&Sigma;d<sup>2</sup> / n(n<sup>2</sup> &minus; 1) ]<br>
+              <strong>Regression Line (Y on X):</strong> Y &minus; &ybar; = b<sub>yx</sub>(X &minus; &xbar;), where b<sub>yx</sub> = r(&sigma;<sub>y</sub> / &sigma;<sub>x</sub>)<br>
+              <strong>Relation:</strong> r<sup>2</sup> = b<sub>yx</sub> &middot; b<sub>xy</sub>
+            </div>
+            <h4>Probability Rules</h4>
+            <ul>
+              <li><strong>Addition Rule:</strong> P(A &cup; B) = P(A) + P(B) &minus; P(A &cap; B) (for mutually exclusive events, P(A &cap; B) = 0).</li>
+              <li><strong>Conditional Probability:</strong> P(A | B) = P(A &cap; B) / P(B), where P(B) &gt; 0.</li>
+              <li><strong>Multiplication Rule:</strong> P(A &cap; B) = P(B)&middot;P(A | B); for independent events, P(A &cap; B) = P(A)&middot;P(B).</li>
+            </ul>
+          </article>
+          </div>
+
+          <div class="unit-pager">
+            <button type="button" class="btn btn-outline" id="prevUnitBtn">← Unit 1</button>
+            <button type="button" class="btn btn-outline" id="nextUnitBtn">Unit 2 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Prescribed KUK Reference Books -->
+      <section class="panel" id="reference-books" aria-label="Prescribed KUK Reference Books">
+        <div class="panel-header">
+          <h2>Prescribed KUK Reference Books (Scheme D)</h2>
+          <a href="0ef5a6ae-782e-4b85-aa26-98efe213221a.pdf" target="_blank" rel="noopener noreferrer" class="text-link">Official Syllabus PDF →</a>
+        </div>
+        <ol class="books-list">
+          <li><strong>S. P. Gupta</strong>, <em>Statistical Methods</em>, Sultan Chand &amp; Sons, Latest Edition.</li>
+          <li><strong>R.S. Bhardwaj</strong>, <em>Business Statistics</em>, Excel Books, Latest Edition.</li>
+          <li><strong>R. A. Johnson</strong>, <em>Elementary Statistics</em>, Cengage Learning, 12th Edition.</li>
+          <li><strong>S. C. Gupta and V. K. Kapoor</strong>, <em>Fundamentals of Mathematical Statistics</em>, Sultan Chand &amp; Sons, Latest Edition.</li>
+          <li><strong>Richard De Veaux, Paul Velleman, and David Bock</strong>, <em>Stats: Data and Models</em>, Pearson Education, Latest Edition.</li>
+        </ol>
+      </section>
+
+      <section class="panel" aria-label="W3Schools Statistics study material">
+        <div class="panel-header">
+          <h2>W3Schools Study Material</h2>
+          <a href="https://www.w3schools.com/statistics/index.php" target="_blank" rel="noopener noreferrer" class="text-link">Statistics Tutorial →</a>
+        </div>
+        <div class="card-actions">
+          <a href="https://www.w3schools.com/statistics/index.php" target="_blank" rel="noopener noreferrer" class="btn">W3Schools Statistics</a>
+          <a href="https://www.w3schools.com/datascience/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Data Science Track</a>
+        </div>
       </section>
 
       <nav class="subject-pager" aria-label="Subject pager">

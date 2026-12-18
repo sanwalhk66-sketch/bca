@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Login | BCA DCSA Club</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('bca-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        var raw = localStorage.getItem('bca-session') || sessionStorage.getItem('bca-session');
+        var sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.userId) {
+          document.documentElement.setAttribute('data-auth-view', 'login');
+        }
+      } catch (e) {
+        document.documentElement.setAttribute('data-auth-view', 'login');
+      }
+    })();
+  </script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Open sidebar menu" aria-expanded="false">☰</button>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">BCA</span>
+        <span>BCA DCSA Club</span>
+      </a>
+      <nav class="topnav" aria-label="Main website navigation">
+        <a href="index.html">Dashboard</a>
+        <a href="timetable.html">Timetable</a>
+        <a href="notes.html">Notes</a>
+        <a href="fee-structure.html">Fee Structure</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div id="authControls" class="auth-controls"></div>
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="site-shell">
+    <aside class="sidebar" id="siteSidebar" aria-label="Portal navigation">
+      <div>
+        <div class="sidebar-group-title">Portal</div>
+        <ul class="sidebar-menu">
+          <li><a href="index.html"><span class="sidebar-link-main"><span>🏠</span><span>Dashboard</span></span></a></li>
+          <li><a href="timetable.html"><span class="sidebar-link-main"><span>📅</span><span>Weekly Timetable</span></span></a></li>
+          <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
+          <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
+          <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+          <li><a href="login.html" class="active"><span class="sidebar-link-main"><span>👤</span><span>Student Account</span></span></a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="sidebar-group-title">Semester 1 Subjects</div>
+        <ul class="sidebar-menu">
+          <li><a href="python.html"><span class="sidebar-link-main"><span>🐍</span><span>Python (CIL101)</span></span><span class="mini-pill" data-sidebar-progress="python">0%</span></a></li>
+          <li><a href="web-tech.html"><span class="sidebar-link-main"><span>🌐</span><span>Web Tech (CIL102)</span></span><span class="mini-pill" data-sidebar-progress="web-tech">0%</span></a></li>
+          <li><a href="linux.html"><span class="sidebar-link-main"><span>🐧</span><span>Linux &amp; Shell</span></span><span class="mini-pill" data-sidebar-progress="linux">0%</span></a></li>
+          <li><a href="datascience.html"><span class="sidebar-link-main"><span>📈</span><span>Data Science</span></span><span class="mini-pill" data-sidebar-progress="datascience">0%</span></a></li>
+          <li><a href="statistics.html"><span class="sidebar-link-main"><span>📐</span><span>Statistics</span></span><span class="mini-pill" data-sidebar-progress="statistics">0%</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div class="page-intro-block">
+        <div class="breadcrumb">
+          <a href="index.html">Dashboard</a>
+          <span>/</span>
+          <span>Student Account</span>
+        </div>
+        <div class="page-header">
+          <div>
+            <h1>Student Login &amp; Profile</h1>
+            <p>Sign in or register a student account to access the BCA DCSA Club portal.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-wrapper">
+        <div class="login-brand-banner">
+          <div class="login-brand-title">
+            <span class="brand-mark">BCA</span>
+            <div>
+              <h1>BCA DCSA Club</h1>
+              <p>Kurukshetra University &bull; Student Portal</p>
+            </div>
+          </div>
+          <button type="button" class="icon-btn" id="loginThemeToggle" aria-label="Toggle dark mode">
+            <span id="loginThemeIcon">🌙</span>
+          </button>
+        </div>
+        <!-- Sign In / Register Card -->
+        <section class="auth-card" id="authCard" aria-label="Sign in or register">
+          <div class="tab-bar" role="tablist" aria-label="Authentication tabs">
+            <button type="button" class="tab-btn active" data-auth-tab="login">Sign In</button>
+            <button type="button" class="tab-btn" data-auth-tab="register">Register</button>
+          </div>
+
+          <div id="authMessage" class="form-message" role="alert"></div>
+
+          <!-- Login Form -->
+          <form id="loginForm" class="form-grid" novalidate>
+            <div class="form-field">
+              <label for="loginIdentifier">Email or Roll Number</label>
+              <input type="text" id="loginIdentifier" placeholder="e.g. student@kuk.ac.in or BCA2601" required>
+            </div>
+
+            <div class="form-field">
+              <label for="loginPassword">Password</label>
+              <div class="password-row">
+                <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                <button type="button" class="btn btn-outline" data-toggle-pw="loginPassword">Show</button>
+              </div>
+            </div>
+
+            <div class="form-row-inline">
+              <label class="form-checkbox">
+                <input type="checkbox" id="rememberMe" checked>
+                <span>Keep me signed in</span>
+              </label>
+              <span class="card-meta">Login required to access portal</span>
+            </div>
+
+            <button type="submit" class="btn">Sign In</button>
+            <div class="notice-item">
+              <p class="card-meta"><strong>Employee / Admin Login:</strong> ID <code>EMP-DCSA-01</code> or <code>admin@dcsa.kuk</code> &bull; Password: <code>admin123</code> (change in Profile after login).</p>
+            </div>
+            <p class="card-meta" style="text-align:center;">New student? <button type="button" class="text-link" data-switch-auth="register" style="background:none;border:none;cursor:pointer;font:inherit;">Create an account →</button></p>
+          </form>
+
+          <!-- Register Form -->
+          <form id="registerForm" class="form-grid" hidden novalidate>
+            <div class="form-field">
+              <label for="regName">Full Name</label>
+              <input type="text" id="regName" placeholder="e.g. Aarav Sharma" required>
+            </div>
+
+            <div class="form-field">
+              <label for="regRoll">Roll Number / Student ID</label>
+              <input type="text" id="regRoll" placeholder="e.g. BCA-2026-01" required>
+            </div>
+
+            <div class="form-field">
+              <label for="regEmail">Email Address</label>
+              <input type="email" id="regEmail" placeholder="e.g. aarav@example.com" required>
+            </div>
+
+            <div class="form-field">
+              <label for="regSemester">Programme &amp; Semester</label>
+              <select id="regSemester">
+                <option value="BCA 1st Semester (DCSA)">BCA 1st Semester (DCSA)</option>
+                <option value="BCA (Industry Linked) AEDP">BCA (Industry Linked) AEDP</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="regPassword">Password (min. 6 characters)</label>
+              <div class="password-row">
+                <input type="password" id="regPassword" placeholder="Create a password" required>
+                <button type="button" class="btn btn-outline" data-toggle-pw="regPassword">Show</button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="regConfirmPassword">Confirm Password</label>
+              <input type="password" id="regConfirmPassword" placeholder="Re-enter your password" required>
+            </div>
+
+            <button type="submit" class="btn">Create Student Account</button>
+            <p class="card-meta" style="text-align:center;">Already registered? <button type="button" class="text-link" data-switch-auth="login" style="background:none;border:none;cursor:pointer;font:inherit;">Sign In →</button></p>
+          </form>
+
+          <p class="card-meta">
+            Note: Accounts and progress are stored locally in your browser (<code>localStorage</code>) so the portal works seamlessly on static hosting.
+          </p>
+        </section>
+
+        <!-- Profile Card (shown when signed in) -->
+        <section class="auth-card" id="profileCard" hidden aria-label="Student profile">
+          <div class="panel-header" style="margin-bottom:0;">
+            <h2>Signed In Student Profile</h2>
+            <span class="badge badge-success">Active Session</span>
+          </div>
+
+          <ul class="profile-meta-list">
+            <li><span>Name</span><strong id="profileName">-</strong></li>
+            <li><span>Roll Number</span><strong id="profileRoll">-</strong></li>
+            <li><span>Email</span><strong id="profileEmail">-</strong></li>
+            <li><span>Programme</span><strong id="profileSemester">-</strong></li>
+            <li><span>Role</span><strong id="profileRole">-</strong></li>
+            <li><span>Study Progress</span><strong id="profileProgressSummary">-</strong></li>
+          </ul>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="index.html" class="btn">Go to Dashboard</a>
+            <a href="admin.html" class="btn btn-outline" id="profileAdminBtn" hidden>Open Admin Panel</a>
+            <button type="button" class="btn btn-outline" id="profileLogoutBtn">Sign Out</button>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);">
+
+          <form id="changePasswordForm" class="form-grid" novalidate>
+            <h3 style="font-size:0.98rem;">Change Password</h3>
+            <div id="profileMessage" class="form-message" role="alert"></div>
+
+            <div class="form-field">
+              <label for="currentPassword">Current Password</label>
+              <input type="password" id="currentPassword" placeholder="Enter current password" required>
+            </div>
+
+            <div class="form-field">
+              <label for="newPassword">New Password (min. 6 characters)</label>
+              <input type="password" id="newPassword" placeholder="Enter new password" required>
+            </div>
+
+            <button type="submit" class="btn btn-outline">Update Password</button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 BCA DCSA Club</span>
+    <span>Notes &bull; Timetable &bull; Study Resources</span>
+  </footer>
+
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+  <script src="script.js"></script>
+</body>
+</html>

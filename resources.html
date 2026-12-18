@@ -11,7 +11,17 @@
         if (localStorage.getItem('bca-theme') === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
-      } catch (e) {}
+        var raw = localStorage.getItem('bca-session') || sessionStorage.getItem('bca-session');
+        var sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.userId) {
+          document.documentElement.style.visibility = 'hidden';
+          var current = (window.location.pathname.split('/').pop() || 'index.html') + window.location.search;
+          window.location.replace('login.html?next=' + encodeURIComponent(current));
+        }
+      } catch (e) {
+        document.documentElement.style.visibility = 'hidden';
+        window.location.replace('login.html');
+      }
     })();
   </script>
 </head>
@@ -38,6 +48,7 @@
         <span aria-hidden="true">🔍</span>
         <input type="search" id="globalSearch" placeholder="Filter resources..." aria-label="Filter resources">
       </div>
+      <div id="authControls" class="auth-controls"></div>
       <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
         <span id="themeIcon">🌙</span>
         <span id="themeLabel">Dark</span>
@@ -55,6 +66,7 @@
           <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
           <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
           <li><a href="resources.html" class="active"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+          <li><a href="login.html"><span class="sidebar-link-main"><span>👤</span><span>Student Account</span></span></a></li>
         </ul>
       </div>
 
@@ -85,12 +97,82 @@
         </div>
       </div>
 
+      <section class="panel" aria-label="Kurukshetra University IUMS portals">
+        <div class="panel-header">
+          <h2>Kurukshetra University (KUK) — IUMS &amp; Student Portals</h2>
+          <a href="https://iums.kuk.ac.in/login.htm" target="_blank" rel="noopener noreferrer" class="text-link">Open IUMS Login →</a>
+        </div>
+
+        <div class="card-grid">
+          <article class="card searchable-card" data-keywords="kuk iums portal student login kurukshetra university">
+            <div class="card-top">
+              <span class="badge">KUK IUMS</span>
+              <span class="card-meta">Student Portal</span>
+            </div>
+            <h3>IUMS Student / Employee Login</h3>
+            <p>Access your Kurukshetra University IUMS account for student services, attendance, and academic records.</p>
+            <div class="card-actions">
+              <a href="https://iums.kuk.ac.in/login.htm" target="_blank" rel="noopener noreferrer" class="btn">Open IUMS Portal</a>
+            </div>
+          </article>
+
+          <article class="card searchable-card" data-keywords="kuk exam results marksheet result report">
+            <div class="card-top">
+              <span class="badge badge-success">Results</span>
+              <span class="card-meta">Examinations</span>
+            </div>
+            <h3>IUMS Exam Results</h3>
+            <p>Check semester examination results directly on the official KUK IUMS result report portal.</p>
+            <div class="card-actions">
+              <a href="https://iums.kuk.ac.in/anon_studentResultReport.htm" target="_blank" rel="noopener noreferrer" class="btn">Check Results</a>
+            </div>
+          </article>
+
+          <article class="card searchable-card" data-keywords="kuk regular admission portal utd uiet iihs dcsa">
+            <div class="card-top">
+              <span class="badge">Admissions</span>
+              <span class="card-meta">UTD / UIET / IIHS</span>
+            </div>
+            <h3>Regular Admission Portal (UTD)</h3>
+            <p>Official KUK admission portal for University Teaching Departments (including DCSA), UIET, and IIHS.</p>
+            <div class="card-actions">
+              <a href="https://iums.kuk.ac.in/anon_admissionHome.htm" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Open Admission Portal</a>
+            </div>
+          </article>
+
+          <article class="card searchable-card" data-keywords="kuk utd helpline phone contact department details dcsa">
+            <div class="card-top">
+              <span class="badge badge-warning">Helpline</span>
+              <span class="card-meta">9:00 AM – 5:00 PM</span>
+            </div>
+            <h3>UTD Helpline &amp; Department Contacts</h3>
+            <p>University Teaching Departments Helpline: <strong>70821-13131</strong>, <strong>70821-13091</strong> (9:00 AM – 5:00 PM).</p>
+            <div class="card-actions">
+              <a href="https://drive.google.com/file/d/1Nl-M-DShgimiO0eSqf4XdTEG3sgB0f2A/view" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Department Contacts PDF</a>
+            </div>
+          </article>
+
+          <article class="card searchable-card" data-keywords="kuk affiliated college student portal guest user">
+            <div class="card-top">
+              <span class="badge">Portals</span>
+              <span class="card-meta">Additional</span>
+            </div>
+            <h3>Affiliated &amp; Guest Portals</h3>
+            <p>Additional KUK IUMS portals for affiliated college students and guest user registration.</p>
+            <div class="card-actions">
+              <a href="https://iums.kuk.ac.in/anon_affiliatedInstituteUserSignup.htm?studType=aflStud" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Affiliated Portal</a>
+              <a href="https://iums.kuk.ac.in/guestRegistrationForm.htm" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Guest Portal</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
       <section class="panel" aria-label="Important links directory">
         <div class="panel-header">
           <h2>Important Links &amp; Documentation</h2>
         </div>
 
-        <div class="card-grid">
+        <div class="card-grid" id="importantLinksGrid">
           <article class="card searchable-card" data-keywords="pdf reference syllabus document">
             <div class="card-top">
               <span class="badge">Local Document</span>
@@ -163,11 +245,97 @@
         </div>
       </section>
 
+      <section class="panel" aria-label="W3Schools BCA study material">
+        <div class="panel-header">
+          <h2>W3Schools Study Material (BCA Track)</h2>
+          <a href="https://www.w3schools.com/" target="_blank" rel="noopener noreferrer" class="text-link">Visit W3Schools.com →</a>
+        </div>
+
+        <div class="card-grid">
+          <article class="card searchable-card" data-keywords="w3schools python programming tutorial">
+            <div class="card-top">
+              <span class="badge">W3Schools</span>
+              <span class="card-meta">B25-CIL-101</span>
+            </div>
+            <h3>Python Tutorial</h3>
+            <p>Interactive Python examples covering syntax, variables, loops, functions, lists, and dictionaries.</p>
+            <div class="card-actions">
+              <a href="https://www.w3schools.com/python/" target="_blank" rel="noopener noreferrer" class="btn">Open Python</a>
+            </div>
+          </article>
+
+          <article class="card searchable-card" data-keywords="w3schools html css web technologies forms flexbox grid">
+            <div class="card-top">
+              <span class="badge">W3Schools</span>
+              <span class="card-meta">B25-CIL-102</span>
+            </div>
+            <h3>HTML &amp; CSS Tutorials</h3>
+            <p>Complete web development guides including HTML forms, CSS box model, Flexbox, and Grid.</p>
+            <div class="card-actions">
+              <a href="https://www.w3schools.com/html/" target="_blank" rel="noopener noreferrer" class="btn">HTML</a>
+              <a href="https://www.w3schools.com/css/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">CSS</a>
+            </div>
+          </article>
+
+          <article class="card searchable-card" data-keywords="w3schools bash linux shell git">
+            <div class="card-top">
+              <span class="badge">W3Schools</span>
+              <span class="card-meta">Core Lab</span>
+            </div>
+            <h3>Bash &amp; Git Tutorials</h3>
+            <p>Learn Linux shell commands, Bash scripting fundamentals, and Git version control basics.</p>
+            <div class="card-actions">
+              <a href="https://www.w3schools.com/bash/" target="_blank" rel="noopener noreferrer" class="btn">Bash</a>
+              <a href="https://www.w3schools.com/git/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Git</a>
+            </div>
+          </article>
+
+          <article class="card searchable-card" data-keywords="w3schools data science numpy pandas">
+            <div class="card-top">
+              <span class="badge">W3Schools</span>
+              <span class="card-meta">B25-CIL-102</span>
+            </div>
+            <h3>Data Science, NumPy &amp; pandas</h3>
+            <p>Hands-on tutorials for NumPy arrays, pandas DataFrames, data cleaning, and analysis.</p>
+            <div class="card-actions">
+              <a href="https://www.w3schools.com/datascience/" target="_blank" rel="noopener noreferrer" class="btn">Data Science</a>
+              <a href="https://www.w3schools.com/python/numpy/default.asp" target="_blank" rel="noopener noreferrer" class="btn btn-outline">NumPy</a>
+              <a href="https://www.w3schools.com/python/pandas/default.asp" target="_blank" rel="noopener noreferrer" class="btn btn-outline">pandas</a>
+            </div>
+          </article>
+
+          <article class="card searchable-card" data-keywords="w3schools statistics probability mean median standard deviation">
+            <div class="card-top">
+              <span class="badge">W3Schools</span>
+              <span class="card-meta">Core Math</span>
+            </div>
+            <h3>Statistics Tutorial</h3>
+            <p>Descriptive statistics, central tendency, standard deviation, correlation, and probability.</p>
+            <div class="card-actions">
+              <a href="https://www.w3schools.com/statistics/index.php" target="_blank" rel="noopener noreferrer" class="btn">Open Statistics</a>
+            </div>
+          </article>
+
+          <article class="card searchable-card" data-keywords="w3schools sql dbms dsa data structures algorithms">
+            <div class="card-top">
+              <span class="badge">W3Schools</span>
+              <span class="card-meta">Reference</span>
+            </div>
+            <h3>SQL &amp; Data Structures (DSA)</h3>
+            <p>SQL queries and relational database basics alongside arrays, stacks, queues, trees, and sorting.</p>
+            <div class="card-actions">
+              <a href="https://www.w3schools.com/sql/" target="_blank" rel="noopener noreferrer" class="btn">SQL</a>
+              <a href="https://www.w3schools.com/dsa/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">DSA</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
       <section class="panel" aria-label="Semester announcements">
         <div class="panel-header">
           <h2>Announcements Board</h2>
         </div>
-        <ul class="notice-list">
+        <ul class="notice-list" data-announcements-list>
           <li class="notice-item">
             <span class="badge badge-warning" style="width:fit-content;">Important</span>
             <h3>Syllabus Progress Tracking</h3>

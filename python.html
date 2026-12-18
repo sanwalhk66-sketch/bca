@@ -11,7 +11,17 @@
         if (localStorage.getItem('bca-theme') === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
-      } catch (e) {}
+        var raw = localStorage.getItem('bca-session') || sessionStorage.getItem('bca-session');
+        var sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.userId) {
+          document.documentElement.style.visibility = 'hidden';
+          var current = (window.location.pathname.split('/').pop() || 'index.html') + window.location.search;
+          window.location.replace('login.html?next=' + encodeURIComponent(current));
+        }
+      } catch (e) {
+        document.documentElement.style.visibility = 'hidden';
+        window.location.replace('login.html');
+      }
     })();
   </script>
 </head>
@@ -34,6 +44,7 @@
     </div>
 
     <div class="topbar-right">
+      <div id="authControls" class="auth-controls"></div>
       <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
         <span id="themeIcon">🌙</span>
         <span id="themeLabel">Dark</span>
@@ -51,6 +62,7 @@
           <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
           <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
           <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+          <li><a href="login.html"><span class="sidebar-link-main"><span>👤</span><span>Student Account</span></span></a></li>
         </ul>
       </div>
 
@@ -78,10 +90,16 @@
         <div class="page-header">
           <div>
             <h1>Computer Fundamentals &amp; Problem Solving using Python</h1>
-            <p>BCA First Semester &bull; Course Code: B25-CIL-101 &bull; 4 Units</p>
+            <p>BCA First Semester &bull; Course Code: B25-CIL-101 &bull; Course Type: CC-A1</p>
+            <div class="meta-strip">
+              <span class="badge">Credits: 4 (2T + 2P)</span>
+              <span class="badge">Max Marks: 100 (30 Int. + 70 Ext.)</span>
+              <span class="badge">60 Contact Hours</span>
+            </div>
           </div>
           <div class="page-header-actions">
-            <a href="notes.html" class="btn btn-outline">Quick Notes</a>
+            <a href="#study-notes" class="btn">Jump to Notes</a>
+            <a href="#reference-books" class="btn btn-outline">KUK Books</a>
           </div>
         </div>
       </div>
@@ -151,6 +169,167 @@
             <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-6"><span>Common data-structure methods</span></label></li>
           </ul>
         </article>
+      </section>
+
+      <!-- Detailed Study Notes from KUK Prescribed Books -->
+      <section class="panel" id="study-notes" aria-label="Unit-wise study notes">
+        <div class="panel-header">
+          <div>
+            <h2>Unit-by-Unit Study Notes (KUK Prescribed Books)</h2>
+            <p class="card-meta">Anita Goel &bull; Reema Thareja &bull; Yashavant Kanetkar &bull; R.S. Salaria &bull; Charles Severance</p>
+          </div>
+          <button type="button" class="btn" id="toggleUnitNotesBtn" aria-expanded="false" aria-controls="unitNotesContainer">
+            Open Unit-by-Unit Notes (Unit 1–4)
+          </button>
+        </div>
+
+        <div id="unitNotesContainer" class="unit-notes-drawer" hidden>
+          <div class="unit-selector-bar" role="tablist" aria-label="Select unit notes">
+            <button type="button" class="tab-btn active" data-unit-tab="1">Unit 1</button>
+            <button type="button" class="tab-btn" data-unit-tab="2">Unit 2</button>
+            <button type="button" class="tab-btn" data-unit-tab="3">Unit 3</button>
+            <button type="button" class="tab-btn" data-unit-tab="4">Unit 4</button>
+            <button type="button" class="tab-btn" data-unit-tab="all">All Units</button>
+          </div>
+
+          <div class="study-notes-grid single-unit">
+            <article class="study-note-card" data-unit="1">
+            <h3>Unit 1: Computer Fundamentals &amp; Number Systems</h3>
+            <p><strong>Reference:</strong> Dr. Anita Goel, <em>Computer Fundamentals</em> (Pearson)</p>
+            <h4>1. Computer System Organization</h4>
+            <ul>
+              <li><strong>Input Unit:</strong> Accepts data/instructions (Keyboard, Mouse, Scanner).</li>
+              <li><strong>CPU (Central Processing Unit):</strong> Consists of <strong>ALU</strong> (arithmetic &amp; logical operations), <strong>CU</strong> (fetches/decodes instructions, controls data flow), and <strong>Registers</strong> (high-speed temporary storage).</li>
+              <li><strong>Memory Hierarchy:</strong> Registers &rarr; Cache &rarr; Primary Memory (RAM: volatile, ROM: non-volatile) &rarr; Secondary Storage (HDD, SSD).</li>
+              <li><strong>Software Types:</strong> <em>System Software</em> (OS, device drivers), <em>Application Software</em> (browsers, spreadsheets), <em>Utility Software</em> (antivirus, disk compression).</li>
+            </ul>
+            <h4>2. Operating System Functions</h4>
+            <ul>
+              <li>Process management, memory management, file management, device management, and security.</li>
+              <li><strong>Types:</strong> Batch OS, Time-Sharing/Multitasking OS, Real-Time OS (RTOS), Distributed OS.</li>
+            </ul>
+            <h4>3. Number Systems &amp; Binary Arithmetic</h4>
+            <div class="formula-box">
+              <strong>Bases:</strong> Binary (2) | Octal (8) | Decimal (10) | Hexadecimal (16: 0–9, A–F)<br>
+              <strong>1's Complement:</strong> Flip every bit (0&harr;1). &nbsp;|&nbsp; <strong>2's Complement:</strong> 1's complement + 1.<br>
+              <strong>Binary Subtraction (A &minus; B):</strong> Add A + (2's complement of B); discard end-around carry if any.
+            </div>
+            <h4>4. Logic Gates</h4>
+            <ul>
+              <li><strong>Basic Gates:</strong> AND (Y = A&middot;B), OR (Y = A+B), NOT (Y = A').</li>
+              <li><strong>Universal Gates:</strong> NAND = (A&middot;B)' and NOR = (A+B)' (can implement any Boolean function).</li>
+              <li><strong>Exclusive Gates:</strong> XOR (1 when inputs differ: A&oplus;B), XNOR (1 when inputs match).</li>
+            </ul>
+          </article>
+
+          <article class="study-note-card" data-unit="2">
+            <p><strong>Reference:</strong> Reema Thareja &amp; R.S. Salaria</p>
+            <h4>1. Problem-Solving Tools</h4>
+            <ul>
+              <li><strong>Algorithm:</strong> Step-by-step finite sequence of unambiguous instructions to solve a problem.</li>
+              <li><strong>Flowchart Symbols:</strong> Oval (Start/Stop), Parallelogram (Input/Output), Rectangle (Process), Diamond (Decision), Arrow (Flow).</li>
+              <li><strong>Pseudocode:</strong> English-like structured description independent of any programming language syntax.</li>
+            </ul>
+            <h4>2. Translators &amp; Languages</h4>
+            <ul>
+              <li><strong>Machine Language (1GL):</strong> Binary 0s/1s; fast, hardware-dependent. <strong>Assembly (2GL):</strong> Mnemonics (ADD, MOV); needs an Assembler.</li>
+              <li><strong>Compiler vs Interpreter:</strong> A <em>Compiler</em> translates the entire program at once (C, C++), while an <em>Interpreter</em> translates and executes line-by-line (Python).</li>
+            </ul>
+            <h4>3. Python Basics &amp; Type Casting</h4>
+            <ul>
+              <li>Interpreted, dynamically typed, high-level language using <strong>indentation</strong> (4 spaces) for blocks.</li>
+              <li><strong>Core Data Types:</strong> <code>int</code>, <code>float</code>, <code>complex</code>, <code>str</code>, <code>bool</code>.</li>
+              <li><strong>I/O &amp; Casting:</strong> <code>input()</code> always returns a string; convert with <code>int()</code>, <code>float()</code>, <code>str()</code>.</li>
+            </ul>
+            <pre class="code-snippet">name = input("Enter name: ")
+age = int(input("Enter age: "))
+print(f"Hello {name}, next year you will be {age + 1}")</pre>
+          </article>
+
+          <article class="study-note-card" data-unit="3">
+            <p><strong>Reference:</strong> Yashavant Kanetkar, <em>Let Us Python</em> &amp; Charles Severance</p>
+            <h4>1. Operators in Python</h4>
+            <ul>
+              <li><strong>Arithmetic:</strong> <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> (float div), <code>//</code> (floor div), <code>%</code> (modulus), <code>**</code> (power).</li>
+              <li><strong>Membership &amp; Identity:</strong> <code>in</code>, <code>not in</code> (sequence check); <code>is</code>, <code>is not</code> (object identity/memory address check).</li>
+              <li><strong>Bitwise:</strong> <code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code>.</li>
+            </ul>
+            <h4>2. Control Structures</h4>
+            <ul>
+              <li><strong>Branching:</strong> <code>if</code> / <code>elif</code> / <code>else</code> and Python 3.10+ <code>match-case</code>.</li>
+              <li><strong>Loops:</strong> <code>while</code> (condition-controlled) and <code>for ... in range(start, stop, step)</code> (sequence-controlled).</li>
+              <li><code>break</code> exits the loop immediately; <code>continue</code> skips to the next iteration.</li>
+            </ul>
+            <h4>3. Functions, Scope &amp; Strings</h4>
+            <ul>
+              <li><strong>Arguments:</strong> Positional, keyword, default (<code>def f(a=1):</code>), variable-length (<code>*args</code>, <code>**kwargs</code>).</li>
+              <li><strong>Scope (LEGB):</strong> Local &rarr; Enclosing &rarr; Global &rarr; Built-in.</li>
+              <li><strong>String Methods:</strong> Strings are immutable. Key methods: <code>.lower()</code>, <code>.upper()</code>, <code>.strip()</code>, <code>.split()</code>, <code>.replace()</code>, <code>.find()</code>.</li>
+            </ul>
+            <pre class="code-snippet">def is_prime(n):
+    if n &lt; 2:
+        return False
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return False
+    return True</pre>
+          </article>
+
+          <article class="study-note-card" data-unit="4">
+            <p><strong>Reference:</strong> Reema Thareja &amp; Charles Severance (<em>Python for Everybody</em>)</p>
+            <div class="formula-box">
+              <strong>List [ ]</strong>: Ordered, mutable, allows duplicates.<br>
+              <strong>Tuple ( )</strong>: Ordered, <em>immutable</em>, allows duplicates, faster.<br>
+              <strong>Set { }</strong>: Unordered, mutable, <em>unique elements only</em>.<br>
+              <strong>Dict {k: v}</strong>: Key-value pairs, mutable, unique keys.
+            </div>
+            <h4>Key Methods &amp; Operations</h4>
+            <ul>
+              <li><strong>List Methods:</strong> <code>append(x)</code>, <code>insert(i, x)</code>, <code>remove(x)</code>, <code>pop([i])</code>, <code>sort()</code>, <code>reverse()</code>.</li>
+              <li><strong>Tuple Packing/Unpacking:</strong> <code>a, b = (10, 20)</code>; single-element tuple requires trailing comma: <code>t = (5,)</code>.</li>
+              <li><strong>Dictionary Methods:</strong> <code>d.get(k, default)</code>, <code>d.keys()</code>, <code>d.values()</code>, <code>d.items()</code>, <code>d.update()</code>, <code>d.pop(k)</code>.</li>
+              <li><strong>Set Operations:</strong> Union (<code>A | B</code>), Intersection (<code>A &amp; B</code>), Difference (<code>A - B</code>); deduplicate a list via <code>list(set(nums))</code>.</li>
+            </ul>
+            <pre class="code-snippet">student = {"name": "Aarav", "sem": 1}
+student.update({"course": "BCA"})
+for k, v in student.items():
+    print(k, ":", v)</pre>
+          </article>
+          </div>
+
+          <div class="unit-pager">
+            <button type="button" class="btn btn-outline" id="prevUnitBtn">← Unit 1</button>
+            <button type="button" class="btn btn-outline" id="nextUnitBtn">Unit 2 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Prescribed KUK Reference Books -->
+      <section class="panel" id="reference-books" aria-label="Prescribed KUK Reference Books">
+        <div class="panel-header">
+          <h2>Prescribed KUK Reference Books (Scheme D)</h2>
+          <a href="0ef5a6ae-782e-4b85-aa26-98efe213221a.pdf" target="_blank" rel="noopener noreferrer" class="text-link">Official Syllabus PDF →</a>
+        </div>
+        <ol class="books-list">
+          <li><strong>Reema Thareja</strong>, <em>Python Programming: Using Problem Solving Approach</em>, Oxford University Press, 2017.</li>
+          <li><strong>Yashavant Kanetkar</strong>, <em>Let Us Python</em>, BPB Publications, Latest Edition.</li>
+          <li><strong>R.S. Salaria</strong>, <em>Problem Solving and Programming in Python</em>, Khanna Publishing, 2020.</li>
+          <li><strong>Dr. Anita Goel</strong>, <em>Computer Fundamentals</em>, Pearson Education, 2010.</li>
+          <li><strong>Charles Severance</strong>, <em>Python for Everybody: Exploring Data Using Python 3</em>, CreateSpace Independent Publishing, 2016 (Free online at <a href="https://www.py4e.com/" target="_blank" rel="noopener noreferrer" class="text-link">py4e.com</a>).</li>
+        </ol>
+      </section>
+
+      <section class="panel" aria-label="W3Schools Python study material">
+        <div class="panel-header">
+          <h2>W3Schools Study Material</h2>
+          <a href="https://www.w3schools.com/python/" target="_blank" rel="noopener noreferrer" class="text-link">All Python Lessons →</a>
+        </div>
+        <div class="card-actions">
+          <a href="https://www.w3schools.com/python/" target="_blank" rel="noopener noreferrer" class="btn">Python Tutorial</a>
+          <a href="https://www.w3schools.com/python/python_lists.asp" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Python Lists</a>
+          <a href="https://www.w3schools.com/python/python_dictionaries.asp" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Python Dictionaries</a>
+          <a href="https://www.w3schools.com/dsa/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">W3Schools DSA</a>
+        </div>
       </section>
 
       <nav class="subject-pager" aria-label="Subject pager">

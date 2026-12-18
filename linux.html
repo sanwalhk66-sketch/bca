@@ -11,7 +11,17 @@
         if (localStorage.getItem('bca-theme') === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
-      } catch (e) {}
+        var raw = localStorage.getItem('bca-session') || sessionStorage.getItem('bca-session');
+        var sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.userId) {
+          document.documentElement.style.visibility = 'hidden';
+          var current = (window.location.pathname.split('/').pop() || 'index.html') + window.location.search;
+          window.location.replace('login.html?next=' + encodeURIComponent(current));
+        }
+      } catch (e) {
+        document.documentElement.style.visibility = 'hidden';
+        window.location.replace('login.html');
+      }
     })();
   </script>
 </head>
@@ -34,6 +44,7 @@
     </div>
 
     <div class="topbar-right">
+      <div id="authControls" class="auth-controls"></div>
       <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
         <span id="themeIcon">🌙</span>
         <span id="themeLabel">Dark</span>
@@ -51,6 +62,7 @@
           <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
           <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
           <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+          <li><a href="login.html"><span class="sidebar-link-main"><span>👤</span><span>Student Account</span></span></a></li>
         </ul>
       </div>
 
@@ -78,10 +90,16 @@
         <div class="page-header">
           <div>
             <h1>Linux and Shell Programming</h1>
-            <p>BCA First Semester &bull; Linux and Shell Programming &bull; 4 Units</p>
+            <p>BCA First Semester &bull; Course Code: B25-CIL-102 &bull; Course Type: CC-C1</p>
+            <div class="meta-strip">
+              <span class="badge">Credits: 4 (2T + 2P)</span>
+              <span class="badge">Max Marks: 100 (30 Int. + 70 Ext.)</span>
+              <span class="badge">60 Contact Hours</span>
+            </div>
           </div>
           <div class="page-header-actions">
-            <a href="notes.html" class="btn btn-outline">Quick Notes</a>
+            <a href="#study-notes" class="btn">Jump to Notes</a>
+            <a href="#reference-books" class="btn btn-outline">KUK Books</a>
           </div>
         </div>
       </div>
@@ -153,6 +171,136 @@
             <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-8"><span>Basic automation tasks</span></label></li>
           </ul>
         </article>
+      </section>
+
+      <!-- Detailed Study Notes from KUK Prescribed Books -->
+      <section class="panel" id="study-notes" aria-label="Unit-wise study notes">
+        <div class="panel-header">
+          <div>
+            <h2>Unit-by-Unit Study Notes (KUK Prescribed Books)</h2>
+            <p class="card-meta">Sumitabha Das &bull; Richard Blum &bull; Machtelt Garrels &bull; Bresnahan</p>
+          </div>
+          <button type="button" class="btn" id="toggleUnitNotesBtn" aria-expanded="false" aria-controls="unitNotesContainer">
+            Open Unit-by-Unit Notes (Unit 1–4)
+          </button>
+        </div>
+
+        <div id="unitNotesContainer" class="unit-notes-drawer" hidden>
+          <div class="unit-selector-bar" role="tablist" aria-label="Select unit notes">
+            <button type="button" class="tab-btn active" data-unit-tab="1">Unit 1</button>
+            <button type="button" class="tab-btn" data-unit-tab="2">Unit 2</button>
+            <button type="button" class="tab-btn" data-unit-tab="3">Unit 3</button>
+            <button type="button" class="tab-btn" data-unit-tab="4">Unit 4</button>
+            <button type="button" class="tab-btn" data-unit-tab="all">All Units</button>
+          </div>
+
+          <div class="study-notes-grid single-unit">
+            <article class="study-note-card" data-unit="1">
+            <h3>Unit 1: Linux Architecture, Hierarchy &amp; Basics</h3>
+            <p><strong>Reference:</strong> Sumitabha Das &amp; Machtelt Garrels</p>
+            <h4>1. Linux Architecture</h4>
+            <ul>
+              <li><strong>Hardware Layer:</strong> Physical CPU, RAM, disks, and peripherals.</li>
+              <li><strong>Kernel:</strong> Core of the OS; manages CPU scheduling, memory, device drivers, and system calls.</li>
+              <li><strong>Shell:</strong> Command interpreter (<code>bash</code>, <code>sh</code>, <code>zsh</code>) translating user commands to kernel calls.</li>
+              <li><strong>Utilities/Applications:</strong> User-space commands and programs (<code>ls</code>, <code>vi</code>, compilers).</li>
+            </ul>
+            <h4>2. File System Hierarchy (FHS)</h4>
+            <ul>
+              <li><code>/</code> (root), <code>/bin</code> (essential binaries), <code>/etc</code> (configuration files), <code>/home</code> (user directories), <code>/var</code> (logs/variable data), <code>/tmp</code> (temporary files), <code>/dev</code> (device files).</li>
+              <li><strong>User Types:</strong> <em>Root</em> (UID 0, full system privileges), <em>Regular User</em> (owns <code>/home/user</code>), <em>Guest/Service User</em> (restricted access).</li>
+              <li><strong>Basic Commands:</strong> <code>date</code>, <code>cal</code>, <code>clear</code>, <code>man &lt;cmd&gt;</code>, <code>echo</code>, <code>passwd</code>, and editors <code>vi</code> (Insert/Command/Last-line modes) &amp; <code>gedit</code>.</li>
+            </ul>
+          </article>
+
+          <article class="study-note-card" data-unit="2">
+            <h3>Unit 2: Files, Permissions, Filters &amp; Search</h3>
+            <p><strong>Reference:</strong> Richard Blum &amp; Sumitabha Das</p>
+            <h4>1. File &amp; Directory Commands</h4>
+            <ul>
+              <li><code>ls -la</code>, <code>cd</code>, <code>pwd</code>, <code>mkdir -p</code>, <code>rmdir</code>, <code>touch</code>, <code>cp -r</code>, <code>mv</code>, <code>rm -rf</code>, <code>cat</code>.</li>
+              <li><strong>Viewers:</strong> <code>more</code>, <code>less</code>, <code>head -n 10</code>, <code>tail -f</code>.</li>
+              <li><strong>Archiving:</strong> <code>tar -czvf archive.tar.gz dir/</code>, <code>gzip</code>, <code>zip</code>, <code>unzip</code>.</li>
+            </ul>
+            <h4>2. Permissions &amp; Ownership</h4>
+            <div class="formula-box">
+              <strong>Octal Permissions:</strong> Read (<code>r</code>) = 4, Write (<code>w</code>) = 2, Execute (<code>x</code>) = 1.<br>
+              Example: <code>chmod 755 file.sh</code> &rarr; Owner: <code>rwx</code> (7), Group: <code>r-x</code> (5), Others: <code>r-x</code> (5).<br>
+              <code>chown user:group file</code> changes owner/group; <code>chgrp</code> changes group.
+            </div>
+            <h4>3. Redirection, Pipes &amp; Search</h4>
+            <ul>
+              <li><code>&gt;</code> (overwrite), <code>&gt;&gt;</code> (append), <code>&lt;</code> (stdin), <code>|</code> (pipe stdout to next cmd), <code>tee</code> (file + stdout).</li>
+              <li><code>grep -i "pattern" file.txt</code> searches text; <code>find /path -name "*.txt"</code> searches files.</li>
+            </ul>
+          </article>
+
+          <article class="study-note-card" data-unit="3">
+            <h3>Unit 3: Processes, Users &amp; Disk Management</h3>
+            <p><strong>Reference:</strong> Christine Bresnahan &amp; Richard Blum</p>
+            <h4>1. Process Management</h4>
+            <ul>
+              <li><strong>Foreground vs Background:</strong> Run in background by appending <code>&amp;</code>; bring to foreground with <code>fg</code>, background with <code>bg</code>, list with <code>jobs</code>.</li>
+              <li><strong>Monitoring &amp; Signals:</strong> <code>ps aux</code> (snapshot), <code>top</code> (live monitor), <code>nice</code> (set priority), <code>kill -9 PID</code> (SIGKILL), <code>kill -15 PID</code> (SIGTERM).</li>
+            </ul>
+            <h4>2. User, Group &amp; Disk Commands</h4>
+            <ul>
+              <li><strong>Users/Groups:</strong> <code>useradd</code>, <code>usermod</code>, <code>userdel</code>, <code>groupadd</code>, <code>su</code>, <code>sudo</code>.</li>
+              <li><strong>Environment Variables:</strong> <code>PATH</code>, <code>HOME</code>, <code>USER</code>, <code>SHELL</code> (inspect with <code>env</code> or <code>echo $PATH</code>).</li>
+              <li><strong>Disk Usage:</strong> <code>df -h</code> (filesystem free space), <code>du -sh dir/</code> (directory size), <code>mount</code>, <code>umount</code>.</li>
+            </ul>
+          </article>
+
+          <article class="study-note-card" data-unit="4">
+            <h3>Unit 4: Bash Shell Scripting</h3>
+            <p><strong>Reference:</strong> Richard Blum, <em>Linux Command Line and Shell Scripting Bible</em></p>
+            <ul>
+              <li><strong>Shebang &amp; Execution:</strong> Start with <code>#!/bin/bash</code>, make executable with <code>chmod +x script.sh</code>, run with <code>./script.sh</code>.</li>
+              <li><strong>Variables &amp; Substitution:</strong> <code>name="BCA"</code> (no spaces around <code>=</code>); command substitution via <code>today=$(date +%F)</code>; read user input with <code>read var</code>.</li>
+              <li><strong>Conditionals &amp; Loops:</strong> <code>if [ $a -gt $b ]; then ... fi</code>, <code>case ... esac</code>, <code>for</code>, <code>while</code>, <code>until</code>, <code>break</code>, <code>continue</code>.</li>
+            </ul>
+            <pre class="code-snippet">#!/bin/bash
+backup_dir() {
+  tar -czf "backup_$(date +%F).tar.gz" "$1"
+}
+if [ -d "$1" ]; then
+  backup_dir "$1"
+  echo "Backup complete"
+fi</pre>
+          </article>
+          </div>
+
+          <div class="unit-pager">
+            <button type="button" class="btn btn-outline" id="prevUnitBtn">← Unit 1</button>
+            <button type="button" class="btn btn-outline" id="nextUnitBtn">Unit 2 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Prescribed KUK Reference Books -->
+      <section class="panel" id="reference-books" aria-label="Prescribed KUK Reference Books">
+        <div class="panel-header">
+          <h2>Prescribed KUK Reference Books (Scheme D)</h2>
+          <a href="0ef5a6ae-782e-4b85-aa26-98efe213221a.pdf" target="_blank" rel="noopener noreferrer" class="text-link">Official Syllabus PDF →</a>
+        </div>
+        <ol class="books-list">
+          <li><strong>Richard Blum</strong>, <em>Linux Command Line and Shell Scripting Bible</em>, Wiley, 4th Edition.</li>
+          <li><strong>Neil Matthew and Richard Stones</strong>, <em>Beginning Linux Programming</em>, Wrox, 4th Edition.</li>
+          <li><strong>Sumitabha Das</strong>, <em>Unix Concepts and Applications</em>, McGraw-Hill Education, 4th Edition.</li>
+          <li><strong>Machtelt Garrels</strong>, <em>Introduction to Linux: A Hands-on Guide</em>, FOSS Publication, Latest Edition (Free resource).</li>
+          <li><strong>Christine Bresnahan and Richard Blum</strong>, <em>Linux Essentials</em>, Wiley, 2nd Edition.</li>
+        </ol>
+      </section>
+
+      <section class="panel" aria-label="W3Schools Linux and Bash study material">
+        <div class="panel-header">
+          <h2>W3Schools Study Material</h2>
+          <a href="https://www.w3schools.com/bash/" target="_blank" rel="noopener noreferrer" class="text-link">Bash Tutorial →</a>
+        </div>
+        <div class="card-actions">
+          <a href="https://www.w3schools.com/bash/" target="_blank" rel="noopener noreferrer" class="btn">Bash &amp; Shell Scripting</a>
+          <a href="https://www.w3schools.com/git/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Git Basics</a>
+        </div>
       </section>
 
       <nav class="subject-pager" aria-label="Subject pager">

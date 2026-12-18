@@ -11,7 +11,17 @@
         if (localStorage.getItem('bca-theme') === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
-      } catch (e) {}
+        var raw = localStorage.getItem('bca-session') || sessionStorage.getItem('bca-session');
+        var sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.userId) {
+          document.documentElement.style.visibility = 'hidden';
+          var current = (window.location.pathname.split('/').pop() || 'index.html') + window.location.search;
+          window.location.replace('login.html?next=' + encodeURIComponent(current));
+        }
+      } catch (e) {
+        document.documentElement.style.visibility = 'hidden';
+        window.location.replace('login.html');
+      }
     })();
   </script>
 </head>
@@ -38,6 +48,7 @@
         <span aria-hidden="true">🔍</span>
         <input type="search" id="globalSearch" placeholder="Filter subjects..." aria-label="Filter subjects">
       </div>
+      <div id="authControls" class="auth-controls"></div>
       <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
         <span id="themeIcon">🌙</span>
         <span id="themeLabel">Dark</span>
@@ -55,6 +66,7 @@
           <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
           <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
           <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+          <li><a href="login.html"><span class="sidebar-link-main"><span>👤</span><span>Student Account</span></span></a></li>
         </ul>
       </div>
 
@@ -95,8 +107,11 @@
       </div>
 
       <div>
-        <div class="sidebar-group-title">Documents</div>
+        <div class="sidebar-group-title">KUK &amp; Documents</div>
         <ul class="sidebar-menu">
+          <li><a href="https://iums.kuk.ac.in/login.htm" target="_blank" rel="noopener noreferrer"><span class="sidebar-link-main"><span>🏛️</span><span>KUK IUMS Portal</span></span></a></li>
+          <li><a href="https://iums.kuk.ac.in/anon_studentResultReport.htm" target="_blank" rel="noopener noreferrer"><span class="sidebar-link-main"><span>🎓</span><span>IUMS Exam Results</span></span></a></li>
+          <li><a href="https://drive.google.com/file/d/1Nl-M-DShgimiO0eSqf4XdTEG3sgB0f2A/view" target="_blank" rel="noopener noreferrer"><span class="sidebar-link-main"><span>☎️</span><span>UTD Contacts PDF</span></span></a></li>
           <li><a href="0ef5a6ae-782e-4b85-aa26-98efe213221a.pdf" target="_blank" rel="noopener noreferrer"><span class="sidebar-link-main"><span>📄</span><span>Reference PDF</span></span></a></li>
           <li><a href="https://drive.google.com/file/d/1tBujPqeuj8Ui0qGdiboRKa9GwGtGh83J/view?usp=sharing" target="_blank" rel="noopener noreferrer"><span class="sidebar-link-main"><span>🗓️</span><span>Timetable Drive PDF</span></span></a></li>
         </ul>
@@ -113,7 +128,7 @@
         <div class="page-header">
           <div>
             <h1>BCA First Semester Study Portal</h1>
-            <p>Access subject syllabi, class timetable, study notes, and revision tracking from one workspace.</p>
+            <p id="dashboardGreeting">Access subject syllabi, class timetable, study notes, and revision tracking from one workspace.</p>
           </div>
           <div class="page-header-actions">
             <a href="timetable.html" class="btn btn-outline">View Timetable</a>
@@ -145,7 +160,7 @@
 
         <div class="kpi-card">
           <div class="kpi-label">BCA Fee (2026–27)</div>
-          <div class="kpi-value">₹35,000 / ₹60,000</div>
+          <div class="kpi-value" data-bca-fee="kpi-pair">₹35,000 / ₹60,000</div>
           <div class="kpi-sub">1st Sem / Annual &bull; <a href="fee-structure.html" class="text-link">View Table →</a></div>
         </div>
       </section>
@@ -289,7 +304,7 @@
             <h2>Announcements</h2>
             <a href="resources.html" class="text-link">All Updates →</a>
           </div>
-          <ul class="notice-list">
+          <ul class="notice-list" data-announcements-list>
             <li class="notice-item">
               <span class="badge badge-warning" style="width:fit-content;">Important</span>
               <h3>Topic Checklist Synced Across Portal</h3>
@@ -301,9 +316,9 @@
               <p>Keep track of CIL101 (Python) and CIL102 (Web Tech / Data Science) morning sessions.</p>
             </li>
             <li class="notice-item">
-              <span class="badge badge-success" style="width:fit-content;">Exam Prep</span>
-              <h3>Reference Material Ready</h3>
-              <p>Review quick outlines and command cheat sheets on the <a href="notes.html" class="text-link">Notes page</a>.</p>
+              <span class="badge badge-success" style="width:fit-content;">KUK Portal</span>
+              <h3>IUMS Login, Results &amp; UTD Helpline</h3>
+              <p>Access <a href="https://iums.kuk.ac.in/login.htm" target="_blank" rel="noopener noreferrer" class="text-link">KUK IUMS</a>, <a href="https://iums.kuk.ac.in/anon_studentResultReport.htm" target="_blank" rel="noopener noreferrer" class="text-link">Exam Results</a>, or UTD Helpline (70821-13131, 70821-13091) on <a href="resources.html" class="text-link">Resources</a>.</p>
             </li>
           </ul>
         </section>

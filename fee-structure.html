@@ -11,7 +11,17 @@
         if (localStorage.getItem('bca-theme') === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
-      } catch (e) {}
+        var raw = localStorage.getItem('bca-session') || sessionStorage.getItem('bca-session');
+        var sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.userId) {
+          document.documentElement.style.visibility = 'hidden';
+          var current = (window.location.pathname.split('/').pop() || 'index.html') + window.location.search;
+          window.location.replace('login.html?next=' + encodeURIComponent(current));
+        }
+      } catch (e) {
+        document.documentElement.style.visibility = 'hidden';
+        window.location.replace('login.html');
+      }
     })();
   </script>
 </head>
@@ -38,6 +48,7 @@
         <span aria-hidden="true">🔍</span>
         <input type="search" id="feeSearch" placeholder="Search courses..." aria-label="Search courses in fee table">
       </div>
+      <div id="authControls" class="auth-controls"></div>
       <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
         <span id="themeIcon">🌙</span>
         <span id="themeLabel">Dark</span>
@@ -55,6 +66,7 @@
           <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
           <li><a href="fee-structure.html" class="active"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
           <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+          <li><a href="login.html"><span class="sidebar-link-main"><span>👤</span><span>Student Account</span></span></a></li>
         </ul>
       </div>
 
@@ -84,6 +96,7 @@
           </div>
           <div class="page-header-actions">
             <span class="badge">Self Financing &amp; Budgeted Courses</span>
+            <a href="https://iums.kuk.ac.in/anon_admissionHome.htm" target="_blank" rel="noopener noreferrer" class="btn btn-outline">KUK Admission Portal (UTD)</a>
           </div>
         </div>
       </div>
@@ -97,25 +110,25 @@
         <div class="kpi-grid">
           <div class="kpi-card">
             <div class="kpi-label">1st Semester Tuition Fee (a)</div>
-            <div class="kpi-value">₹25,000</div>
+            <div class="kpi-value" data-bca-fee="sem1-tuition">₹25,000</div>
             <div class="kpi-sub">Payable at time of admission</div>
           </div>
 
           <div class="kpi-card">
             <div class="kpi-label">1st Sem. Other Funds &amp; Fees (b)</div>
-            <div class="kpi-value">₹10,000</div>
-            <div class="kpi-sub">1st Sem Total (a + b): <strong>₹35,000</strong></div>
+            <div class="kpi-value" data-bca-fee="sem1-other">₹10,000</div>
+            <div class="kpi-sub">1st Sem Total (a + b): <strong data-bca-fee="sem1-total">₹35,000</strong></div>
           </div>
 
           <div class="kpi-card">
             <div class="kpi-label">2nd Semester Tuition Fee (d)</div>
-            <div class="kpi-value">₹25,000</div>
+            <div class="kpi-value" data-bca-fee="sem2-tuition">₹25,000</div>
             <div class="kpi-sub">Second semester installment</div>
           </div>
 
           <div class="kpi-card">
             <div class="kpi-label">Total Annual Fee (1st &amp; 2nd Sem.)</div>
-            <div class="kpi-value">₹60,000</div>
+            <div class="kpi-value" data-bca-fee="annual-total">₹60,000</div>
             <div class="kpi-sub">Per annum (c + d)</div>
           </div>
         </div>
@@ -287,11 +300,11 @@
               <tr class="fee-row highlight-row" data-fee-group="aedp bca">
                 <td class="time-col">13.</td>
                 <td><strong>BCA (Industry Linked) under AEDP</strong> <span class="badge badge-success" style="margin-left:6px;">Your Course</span></td>
-                <td>₹25,000</td>
-                <td>₹10,000</td>
-                <td>₹35,000</td>
-                <td>₹25,000</td>
-                <td><strong>₹60,000</strong></td>
+                <td data-bca-fee="sem1-tuition">₹25,000</td>
+                <td data-bca-fee="sem1-other">₹10,000</td>
+                <td data-bca-fee="sem1-total">₹35,000</td>
+                <td data-bca-fee="sem2-tuition">₹25,000</td>
+                <td><strong data-bca-fee="annual-total">₹60,000</strong></td>
               </tr>
               <tr class="fee-row" data-fee-group="aedp">
                 <td class="time-col">14.</td>

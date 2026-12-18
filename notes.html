@@ -11,7 +11,17 @@
         if (localStorage.getItem('bca-theme') === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
-      } catch (e) {}
+        var raw = localStorage.getItem('bca-session') || sessionStorage.getItem('bca-session');
+        var sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.userId) {
+          document.documentElement.style.visibility = 'hidden';
+          var current = (window.location.pathname.split('/').pop() || 'index.html') + window.location.search;
+          window.location.replace('login.html?next=' + encodeURIComponent(current));
+        }
+      } catch (e) {
+        document.documentElement.style.visibility = 'hidden';
+        window.location.replace('login.html');
+      }
     })();
   </script>
 </head>
@@ -38,6 +48,7 @@
         <span aria-hidden="true">🔍</span>
         <input type="search" id="globalSearch" placeholder="Filter notes..." aria-label="Filter notes">
       </div>
+      <div id="authControls" class="auth-controls"></div>
       <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
         <span id="themeIcon">🌙</span>
         <span id="themeLabel">Dark</span>
@@ -55,6 +66,7 @@
           <li><a href="notes.html" class="active"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
           <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
           <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+          <li><a href="login.html"><span class="sidebar-link-main"><span>👤</span><span>Student Account</span></span></a></li>
         </ul>
       </div>
 
@@ -80,10 +92,10 @@
         <div class="page-header">
           <div>
             <h1>Notes &amp; Study Material</h1>
-            <p>Quick revision outlines, essential commands, and unit links across BCA subjects.</p>
+            <p>Notes based on KUK Scheme D prescribed books — unit-wise summaries, formulas, and code examples.</p>
           </div>
           <div class="page-header-actions">
-            <a href="0ef5a6ae-782e-4b85-aa26-98efe213221a.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Open Reference PDF</a>
+            <a href="0ef5a6ae-782e-4b85-aa26-98efe213221a.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline">KUK Syllabus &amp; Books PDF</a>
           </div>
         </div>
       </div>
@@ -94,7 +106,7 @@
         <button type="button" class="tab-btn" data-tab-target="reference">DBMS &amp; Data Structures</button>
       </div>
 
-      <div class="card-grid">
+      <div class="card-grid" id="notesCardsGrid">
         <article class="card searchable-card note-section-card" data-category="core" data-keywords="computer fundamentals python binary algorithms">
           <div class="card-top">
             <span class="badge">B25-CIL-101</span>
@@ -109,7 +121,9 @@
           <pre class="code-snippet">def factorial(n):
     return 1 if n &lt;= 1 else n * factorial(n - 1)</pre>
           <div class="card-actions">
-            <a href="python.html" class="btn">Full Syllabus Checklist</a>
+            <a href="python.html#study-notes" class="btn">Read Unit Notes</a>
+            <a href="python.html#reference-books" class="btn btn-outline">KUK Books</a>
+            <a href="https://www.w3schools.com/python/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">W3Schools</a>
           </div>
         </article>
 
@@ -129,7 +143,9 @@ for file in *.txt; do
   echo "Found: $file"
 done</pre>
           <div class="card-actions">
-            <a href="linux.html" class="btn">Full Syllabus Checklist</a>
+            <a href="linux.html#study-notes" class="btn">Read Unit Notes</a>
+            <a href="linux.html#reference-books" class="btn btn-outline">KUK Books</a>
+            <a href="https://www.w3schools.com/bash/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">W3Schools</a>
           </div>
         </article>
 
@@ -145,7 +161,10 @@ done</pre>
             <li>CSS Box Model (content, padding, border, margin), Flexbox, and Grid.</li>
           </ul>
           <div class="card-actions">
-            <a href="web-tech.html" class="btn">Full Syllabus Checklist</a>
+            <a href="web-tech.html#study-notes" class="btn">Read Unit Notes</a>
+            <a href="web-tech.html#reference-books" class="btn btn-outline">KUK Books</a>
+            <a href="https://www.w3schools.com/html/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">HTML</a>
+            <a href="https://www.w3schools.com/css/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">CSS</a>
           </div>
         </article>
 
@@ -161,8 +180,9 @@ done</pre>
             <li>Statistics: mean, median, mode, standard deviation, correlation, regression.</li>
           </ul>
           <div class="card-actions">
-            <a href="datascience.html" class="btn">Data Science</a>
-            <a href="statistics.html" class="btn btn-outline">Statistics</a>
+            <a href="datascience.html#study-notes" class="btn">Data Science Notes</a>
+            <a href="statistics.html#study-notes" class="btn btn-outline">Statistics Notes</a>
+            <a href="https://www.w3schools.com/datascience/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">W3Schools DS</a>
           </div>
         </article>
 
@@ -181,7 +201,8 @@ done</pre>
 FROM students
 GROUP BY dept;</pre>
           <div class="card-actions">
-            <a href="https://sqlbolt.com/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Practice SQL on SQLBolt</a>
+            <a href="https://www.w3schools.com/sql/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">W3Schools SQL</a>
+            <a href="https://sqlbolt.com/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">SQLBolt</a>
           </div>
         </article>
 
@@ -197,6 +218,7 @@ GROUP BY dept;</pre>
             <li>Searching &amp; Sorting: Binary Search, Merge Sort, Quick Sort, Big-O complexity.</li>
           </ul>
           <div class="card-actions">
+            <a href="https://www.w3schools.com/dsa/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">W3Schools DSA</a>
             <a href="python.html" class="btn btn-outline">Python Data Structures</a>
           </div>
         </article>
@@ -205,6 +227,51 @@ GROUP BY dept;</pre>
       <div id="subjectsEmpty" class="empty-state" hidden>
         No notes match your filter. Try a different keyword.
       </div>
+
+      <section class="panel" aria-label="KUK prescribed books directory">
+        <div class="panel-header">
+          <h2>KUK University Prescribed Books (BCA Sem 1 — Scheme D)</h2>
+          <a href="0ef5a6ae-782e-4b85-aa26-98efe213221a.pdf" target="_blank" rel="noopener noreferrer" class="text-link">View Syllabus PDF →</a>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Key Prescribed Authors &amp; Titles</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="time-col">Python (B25-CIL-101)</td>
+                <td>Reema Thareja, Yashavant Kanetkar (<em>Let Us Python</em>), R.S. Salaria, Dr. Anita Goel (<em>Computer Fundamentals</em>), Charles Severance</td>
+                <td><a href="python.html#study-notes" class="text-link">Open Notes →</a></td>
+              </tr>
+              <tr>
+                <td class="time-col">Web Tech (B25-CIL-102)</td>
+                <td>Thomas A. Powell (<em>HTML &amp; CSS</em>), Jon Duckett, Robin Nixon, Achyut Godbole &amp; Atul Kahate, Ivan Bayross</td>
+                <td><a href="web-tech.html#study-notes" class="text-link">Open Notes →</a></td>
+              </tr>
+              <tr>
+                <td class="time-col">Linux &amp; Shell (B25-CIL-102)</td>
+                <td>Richard Blum (<em>Shell Scripting Bible</em>), Neil Matthew &amp; Richard Stones, Sumitabha Das (<em>Unix Concepts</em>), Machtelt Garrels, Christine Bresnahan</td>
+                <td><a href="linux.html#study-notes" class="text-link">Open Notes →</a></td>
+              </tr>
+              <tr>
+                <td class="time-col">Data Science (B25-CIL-102)</td>
+                <td>Wes McKinney (<em>Python for Data Analysis</em>), Joel Grus (<em>Data Science from Scratch</em>), Allen B. Downey, Bruce &amp; Gedeck, Stefanie Molin</td>
+                <td><a href="datascience.html#study-notes" class="text-link">Open Notes →</a></td>
+              </tr>
+              <tr>
+                <td class="time-col">Statistics (B25-CIL-102)</td>
+                <td>S. P. Gupta (<em>Statistical Methods</em>), R.S. Bhardwaj, R. A. Johnson, S. C. Gupta &amp; V. K. Kapoor, De Veaux, Velleman &amp; Bock</td>
+                <td><a href="statistics.html#study-notes" class="text-link">Open Notes →</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </main>
   </div>
 

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Admin Panel | BCA DCSA Club</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('bca-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        var raw = localStorage.getItem('bca-session') || sessionStorage.getItem('bca-session');
+        var sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.userId) {
+          document.documentElement.style.visibility = 'hidden';
+          window.location.replace('login.html?next=admin.html');
+        } else if (sess.role !== 'employee') {
+          document.documentElement.style.visibility = 'hidden';
+          window.location.replace('index.html');
+        }
+      } catch (e) {
+        document.documentElement.style.visibility = 'hidden';
+        window.location.replace('login.html?next=admin.html');
+      }
+    })();
+  </script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Open sidebar menu" aria-expanded="false">☰</button>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">BCA</span>
+        <span>BCA DCSA Club</span>
+      </a>
+      <nav class="topnav" aria-label="Main website navigation">
+        <a href="index.html">Dashboard</a>
+        <a href="timetable.html">Timetable</a>
+        <a href="notes.html">Notes</a>
+        <a href="fee-structure.html">Fee Structure</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div id="authControls" class="auth-controls"></div>
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="site-shell">
+    <aside class="sidebar" id="siteSidebar" aria-label="Portal navigation">
+      <div>
+        <div class="sidebar-group-title">Portal</div>
+        <ul class="sidebar-menu">
+          <li><a href="index.html"><span class="sidebar-link-main"><span>🏠</span><span>Dashboard</span></span></a></li>
+          <li><a href="timetable.html"><span class="sidebar-link-main"><span>📅</span><span>Weekly Timetable</span></span></a></li>
+          <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
+          <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
+          <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+          <li><a href="login.html"><span class="sidebar-link-main"><span>👤</span><span>Student Account</span></span></a></li>
+          <li><a href="admin.html" class="active"><span class="sidebar-link-main"><span>🛡️</span><span>Admin Panel</span></span></a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="sidebar-group-title">Semester 1 Subjects</div>
+        <ul class="sidebar-menu">
+          <li><a href="python.html"><span class="sidebar-link-main"><span>🐍</span><span>Python (CIL101)</span></span><span class="mini-pill" data-sidebar-progress="python">0%</span></a></li>
+          <li><a href="web-tech.html"><span class="sidebar-link-main"><span>🌐</span><span>Web Tech (CIL102)</span></span><span class="mini-pill" data-sidebar-progress="web-tech">0%</span></a></li>
+          <li><a href="linux.html"><span class="sidebar-link-main"><span>🐧</span><span>Linux &amp; Shell</span></span><span class="mini-pill" data-sidebar-progress="linux">0%</span></a></li>
+          <li><a href="datascience.html"><span class="sidebar-link-main"><span>📈</span><span>Data Science</span></span><span class="mini-pill" data-sidebar-progress="datascience">0%</span></a></li>
+          <li><a href="statistics.html"><span class="sidebar-link-main"><span>📐</span><span>Statistics</span></span><span class="mini-pill" data-sidebar-progress="statistics">0%</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="main-area" id="adminWorkspace">
+      <div>
+        <div class="breadcrumb">
+          <a href="index.html">Dashboard</a>
+          <span>/</span>
+          <span>Employee Admin Panel</span>
+        </div>
+        <div class="page-header">
+          <div>
+            <h1>Employee &amp; Admin Control Panel</h1>
+            <p>Add and manage announcements, weekly timetable, study notes, resource links, fees, and employee/student accounts.</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="index.html" class="btn btn-outline">Preview Portal →</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="adminStatusMsg" class="form-message" role="status"></div>
+
+      <!-- KPI Summary -->
+      <section class="kpi-grid" aria-label="Admin overview">
+        <div class="kpi-card">
+          <div class="kpi-label">Registered Accounts</div>
+          <div class="kpi-value" id="adminUsersCount">0</div>
+          <div class="kpi-sub">Students &amp; Employees</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Staff Announcements</div>
+          <div class="kpi-value" id="adminAnnouncementsCount">0</div>
+          <div class="kpi-sub">Live on Dashboard &amp; Resources</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Added Study Notes</div>
+          <div class="kpi-value" id="adminNotesCount">0</div>
+          <div class="kpi-sub">Live on Notes &amp; Subject Pages</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Added Resource Links</div>
+          <div class="kpi-value" id="adminLinksCount">0</div>
+          <div class="kpi-sub">Live on Resources Page</div>
+        </div>
+      </section>
+
+      <!-- Management Tabs -->
+      <div class="tab-bar" role="tablist" aria-label="Admin management sections">
+        <button type="button" class="tab-btn active" data-admin-tab="site">⚙️ Site Settings</button>
+        <button type="button" class="tab-btn" data-admin-tab="subjects">📖 Subjects &amp; Units</button>
+        <button type="button" class="tab-btn" data-admin-tab="announcements">📢 Announcements</button>
+        <button type="button" class="tab-btn" data-admin-tab="timetable">📅 Timetable</button>
+        <button type="button" class="tab-btn" data-admin-tab="notes">📚 Study Notes</button>
+        <button type="button" class="tab-btn" data-admin-tab="resources">🔗 Resource Links</button>
+        <button type="button" class="tab-btn" data-admin-tab="fees">💳 Fee Structure</button>
+        <button type="button" class="tab-btn" data-admin-tab="users">👥 Users &amp; Employees</button>
+        <button type="button" class="tab-btn" data-admin-tab="backup">💾 Backup &amp; Reset</button>
+      </div>
+
+      <!-- Tab: Site Settings & Branding -->
+      <section class="panel admin-tab-panel" data-admin-panel="site">
+        <div class="panel-header">
+          <h2>Site Branding, Headings &amp; Footer</h2>
+          <button type="button" class="btn btn-outline btn-sm" id="resetSiteSettingsBtn">Reset Defaults</button>
+        </div>
+
+        <form id="adminSiteSettingsForm" class="admin-form-grid" novalidate>
+          <div class="form-field">
+            <label for="setBrandName">Website Brand Name</label>
+            <input type="text" id="setBrandName" required>
+          </div>
+          <div class="form-field">
+            <label for="setBrandMark">Logo Badge Text</label>
+            <input type="text" id="setBrandMark" maxlength="6" required>
+          </div>
+          <div class="form-field full-span">
+            <label for="setDashTitle">Dashboard Main Heading</label>
+            <input type="text" id="setDashTitle" required>
+          </div>
+          <div class="form-field full-span">
+            <label for="setDashSubtitle">Dashboard Subtitle</label>
+            <input type="text" id="setDashSubtitle" required>
+          </div>
+          <div class="form-field">
+            <label for="setFooterLeft">Footer Left Text</label>
+            <input type="text" id="setFooterLeft" required>
+          </div>
+          <div class="form-field">
+            <label for="setFooterRight">Footer Right Text</label>
+            <input type="text" id="setFooterRight" required>
+          </div>
+          <div class="full-span">
+            <button type="submit" class="btn">Save Site Settings</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tab: Subjects & Unit Notes Editor -->
+      <section class="panel admin-tab-panel" data-admin-panel="subjects" hidden>
+        <div class="panel-header">
+          <h2>Edit Subjects &amp; Unit Notes (Unit 1–4)</h2>
+          <button type="button" class="btn btn-outline btn-sm" id="resetSubjectsBtn">Reset Subjects &amp; Notes</button>
+        </div>
+
+        <form id="adminSubjectEditForm" class="admin-form-grid" novalidate>
+          <div class="form-field">
+            <label for="editSubjKey">Select Subject</label>
+            <select id="editSubjKey">
+              <option value="python">Python (B25-CIL-101)</option>
+              <option value="web-tech">Web Technologies (B25-CIL-102)</option>
+              <option value="linux">Linux &amp; Shell Programming</option>
+              <option value="datascience">Data Science (B25-CIL-102)</option>
+              <option value="statistics">Statistics (MDC1)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="editSubjCode">Course Code / Tag</label>
+            <input type="text" id="editSubjCode" required>
+          </div>
+          <div class="form-field full-span">
+            <label for="editSubjTitle">Subject Title</label>
+            <input type="text" id="editSubjTitle" required>
+          </div>
+          <div class="form-field full-span">
+            <label for="editSubjDesc">Dashboard Card Description</label>
+            <textarea id="editSubjDesc" required></textarea>
+          </div>
+
+          <div class="form-field">
+            <label for="editUnitNum">Edit Unit Notes (Unit 1–4)</label>
+            <select id="editUnitNum">
+              <option value="1">Unit 1</option>
+              <option value="2">Unit 2</option>
+              <option value="3">Unit 3</option>
+              <option value="4">Unit 4</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="editUnitHeading">Custom Unit Heading (optional)</label>
+            <input type="text" id="editUnitHeading" placeholder="Leave blank to keep existing heading">
+          </div>
+          <div class="form-field full-span">
+            <label for="editUnitBody">Replace Unit Notes Bullet Points (one bullet per line, optional)</label>
+            <textarea id="editUnitBody" placeholder="Leave blank to keep existing book notes, or type bullet points (one per line)..."></textarea>
+          </div>
+          <div class="full-span">
+            <button type="submit" class="btn">Save Subject &amp; Unit Changes</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tab 1: Announcements -->
+      <section class="panel admin-tab-panel" data-admin-panel="announcements" hidden>
+        <div class="panel-header">
+          <h2>Publish &amp; Manage Announcements</h2>
+          <label class="form-checkbox" style="font-size:0.86rem;">
+            <input type="checkbox" id="hideDefaultAnnToggle">
+            <span>Hide built-in default announcements</span>
+          </label>
+        </div>
+
+        <form id="adminAnnouncementForm" class="admin-form-grid" novalidate>
+          <div class="form-field">
+            <label for="annCategory">Category</label>
+            <select id="annCategory">
+              <option value="Important">Important</option>
+              <option value="Assignment">Assignment</option>
+              <option value="Exam">Exam</option>
+              <option value="KUK Notice">KUK Notice</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="annTitle">Announcement Title</label>
+            <input type="text" id="annTitle" placeholder="e.g. Python Lab Practical Submission" required>
+          </div>
+          <div class="form-field full-span">
+            <label for="annMessage">Message</label>
+            <textarea id="annMessage" placeholder="Write notice details for students..." required></textarea>
+          </div>
+          <div class="full-span">
+            <button type="submit" class="btn">Publish Announcement</button>
+          </div>
+        </form>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;">
+        <h3 style="font-size:0.98rem;margin-bottom:12px;">Published Staff Announcements</h3>
+        <ul class="notice-list" id="adminAnnouncementsList"></ul>
+      </section>
+
+      <!-- Tab 2: Timetable -->
+      <section class="panel admin-tab-panel" data-admin-panel="timetable" hidden>
+        <div class="panel-header">
+          <h2>Edit Weekly Timetable</h2>
+          <div class="card-actions" style="margin-top:0;">
+            <button type="button" class="btn btn-outline btn-sm" id="addTimetableRowBtn">+ Add Time Slot</button>
+            <button type="button" class="btn btn-outline btn-sm" id="resetTimetableBtn">Reset Default</button>
+          </div>
+        </div>
+
+        <div class="form-field" style="margin-bottom:14px;">
+          <label for="adminTimetablePdf">Full Timetable PDF Link</label>
+          <input type="url" id="adminTimetablePdf" placeholder="https://...">
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table centered">
+            <thead>
+              <tr>
+                <th>Time Slot</th>
+                <th>Monday</th>
+                <th>Tuesday</th>
+                <th>Wednesday</th>
+                <th>Thursday</th>
+                <th>Friday</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminTimetableBody"></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:16px;">
+          <button type="button" class="btn" id="saveTimetableBtn">Save Timetable Changes</button>
+        </div>
+      </section>
+
+      <!-- Tab 3: Study Notes -->
+      <section class="panel admin-tab-panel" data-admin-panel="notes" hidden>
+        <div class="panel-header">
+          <h2>Add Subject Study Notes</h2>
+        </div>
+
+        <form id="adminNoteForm" class="admin-form-grid" novalidate>
+          <div class="form-field">
+            <label for="noteSubject">Subject</label>
+            <select id="noteSubject">
+              <option value="python">Python (B25-CIL-101)</option>
+              <option value="web-tech">Web Technologies (B25-CIL-102)</option>
+              <option value="linux">Linux &amp; Shell Programming</option>
+              <option value="datascience">Data Science (B25-CIL-102)</option>
+              <option value="statistics">Statistics (MDC1)</option>
+              <option value="general">General BCA Reference</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="noteTitle">Note Title</label>
+            <input type="text" id="noteTitle" placeholder="e.g. Unit 1 Important Exam Questions" required>
+          </div>
+          <div class="form-field full-span">
+            <label for="noteSummary">Summary / Notes Content</label>
+            <textarea id="noteSummary" placeholder="Write key concepts, formulas, or instructions..." required></textarea>
+          </div>
+          <div class="form-field full-span">
+            <label for="noteLink">Optional Material / PDF URL</label>
+            <input type="url" id="noteLink" placeholder="https://... (optional)">
+          </div>
+          <div class="full-span">
+            <button type="submit" class="btn">Add Study Note</button>
+          </div>
+        </form>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;">
+        <h3 style="font-size:0.98rem;margin-bottom:12px;">Staff Study Notes</h3>
+        <ul class="notice-list" id="adminNotesList"></ul>
+      </section>
+
+      <!-- Tab 4: Resource Links -->
+      <section class="panel admin-tab-panel" data-admin-panel="resources" hidden>
+        <div class="panel-header">
+          <h2>Add Important Links &amp; Downloads</h2>
+        </div>
+
+        <form id="adminLinkForm" class="admin-form-grid" novalidate>
+          <div class="form-field">
+            <label for="linkCategory">Category Badge</label>
+            <input type="text" id="linkCategory" placeholder="e.g. KUK Notice, Exam PDF, Practice" value="Department Link">
+          </div>
+          <div class="form-field">
+            <label for="linkTitle">Title</label>
+            <input type="text" id="linkTitle" placeholder="e.g. BCA Sem 1 Date Sheet" required>
+          </div>
+          <div class="form-field full-span">
+            <label for="linkDesc">Description</label>
+            <input type="text" id="linkDesc" placeholder="Short description for students...">
+          </div>
+          <div class="form-field full-span">
+            <label for="linkUrl">Target URL</label>
+            <input type="url" id="linkUrl" placeholder="https://..." required>
+          </div>
+          <div class="full-span">
+            <button type="submit" class="btn">Add Link to Resources</button>
+          </div>
+        </form>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;">
+        <h3 style="font-size:0.98rem;margin-bottom:12px;">Staff Resource Links</h3>
+        <ul class="notice-list" id="adminLinksList"></ul>
+      </section>
+
+      <!-- Tab 5: Fee Structure -->
+      <section class="panel admin-tab-panel" data-admin-panel="fees" hidden>
+        <div class="panel-header">
+          <h2>Update BCA (Industry Linked) Fee Structure</h2>
+          <button type="button" class="btn btn-outline btn-sm" id="resetFeeBtn">Reset 2026–27 Defaults</button>
+        </div>
+
+        <form id="adminFeeForm" class="admin-form-grid" novalidate>
+          <div class="form-field">
+            <label for="feeSem1Tuition">1st Sem Tuition Fee (₹)</label>
+            <input type="number" id="feeSem1Tuition" min="0" required>
+          </div>
+          <div class="form-field">
+            <label for="feeSem1Other">1st Sem Other Funds &amp; Fees (₹)</label>
+            <input type="number" id="feeSem1Other" min="0" required>
+          </div>
+          <div class="form-field">
+            <label for="feeSem2Tuition">2nd Sem Tuition Fee (₹)</label>
+            <input type="number" id="feeSem2Tuition" min="0" required>
+          </div>
+          <div class="full-span">
+            <button type="submit" class="btn">Update BCA Fee Structure</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tab 6: Users & Employees -->
+      <section class="panel admin-tab-panel" data-admin-panel="users" hidden>
+        <div class="panel-header">
+          <h2>Manage Employees &amp; Students</h2>
+        </div>
+
+        <form id="adminAddUserForm" class="admin-form-grid" novalidate>
+          <div class="form-field">
+            <label for="admUserName">Full Name</label>
+            <input type="text" id="admUserName" placeholder="e.g. Dr. Ramesh Kumar" required>
+          </div>
+          <div class="form-field">
+            <label for="admUserId">Employee ID / Roll No</label>
+            <input type="text" id="admUserId" placeholder="e.g. EMP-DCSA-02" required>
+          </div>
+          <div class="form-field">
+            <label for="admUserEmail">Email</label>
+            <input type="email" id="admUserEmail" placeholder="e.g. staff@dcsa.kuk" required>
+          </div>
+          <div class="form-field">
+            <label for="admUserRole">Account Role</label>
+            <select id="admUserRole">
+              <option value="employee">Employee / Admin</option>
+              <option value="student">Student</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="admUserPassword">Temporary Password (min 6 chars)</label>
+            <input type="password" id="admUserPassword" placeholder="Enter password" required>
+          </div>
+          <div class="full-span">
+            <button type="submit" class="btn">Create Account</button>
+          </div>
+        </form>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>ID / Roll No</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab: Backup & Factory Reset -->
+      <section class="panel admin-tab-panel" data-admin-panel="backup" hidden>
+        <div class="panel-header">
+          <h2>Backup, Restore &amp; Reset Website</h2>
+        </div>
+        <p class="card-meta" style="margin-bottom:16px;">Export all website customizations (branding, subjects, unit notes, timetable, announcements, links, and fees) as JSON, restore a backup file, or reset customizations to defaults.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn" id="exportConfigBtn">Export Website Backup (.json)</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            Import Backup (.json)
+            <input type="file" id="importConfigFile" accept="application/json" hidden>
+          </label>
+          <button type="button" class="btn btn-danger" id="factoryResetBtn">Reset All Customizations</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 BCA DCSA Club</span>
+    <span>Employee Admin Panel &bull; Kurukshetra University</span>
+  </footer>
+
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+  <script src="script.js"></script>
+</body>
+</html>

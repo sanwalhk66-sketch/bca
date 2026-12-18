@@ -11,7 +11,17 @@
         if (localStorage.getItem('bca-theme') === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
-      } catch (e) {}
+        var raw = localStorage.getItem('bca-session') || sessionStorage.getItem('bca-session');
+        var sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.userId) {
+          document.documentElement.style.visibility = 'hidden';
+          var current = (window.location.pathname.split('/').pop() || 'index.html') + window.location.search;
+          window.location.replace('login.html?next=' + encodeURIComponent(current));
+        }
+      } catch (e) {
+        document.documentElement.style.visibility = 'hidden';
+        window.location.replace('login.html');
+      }
     })();
   </script>
 </head>
@@ -34,6 +44,7 @@
     </div>
 
     <div class="topbar-right">
+      <div id="authControls" class="auth-controls"></div>
       <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
         <span id="themeIcon">🌙</span>
         <span id="themeLabel">Dark</span>
@@ -51,6 +62,7 @@
           <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
           <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
           <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+          <li><a href="login.html"><span class="sidebar-link-main"><span>👤</span><span>Student Account</span></span></a></li>
         </ul>
       </div>
 
@@ -78,10 +90,16 @@
         <div class="page-header">
           <div>
             <h1>Introduction to Data Science</h1>
-            <p>BCA First Semester &bull; Course Code: B25-CIL-102 &bull; 4 Units</p>
+            <p>BCA First Semester &bull; Course Code: B25-CIL-102 &bull; Course Type: CC-M1</p>
+            <div class="meta-strip">
+              <span class="badge">Credits: 2 (1T + 1P)</span>
+              <span class="badge">Max Marks: 50 (15 Int. + 35 Ext.)</span>
+              <span class="badge">60 Contact Hours</span>
+            </div>
           </div>
           <div class="page-header-actions">
-            <a href="notes.html" class="btn btn-outline">Quick Notes</a>
+            <a href="#study-notes" class="btn">Jump to Notes</a>
+            <a href="#reference-books" class="btn btn-outline">KUK Books</a>
           </div>
         </div>
       </div>
@@ -155,6 +173,131 @@
             <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-8"><span>Data summarization</span></label></li>
           </ul>
         </article>
+      </section>
+
+      <!-- Detailed Study Notes from KUK Prescribed Books -->
+      <section class="panel" id="study-notes" aria-label="Unit-wise study notes">
+        <div class="panel-header">
+          <div>
+            <h2>Unit-by-Unit Study Notes (KUK Prescribed Books)</h2>
+            <p class="card-meta">Wes McKinney &bull; Joel Grus &bull; Allen B. Downey &bull; Bruce &amp; Gedeck &bull; Stefanie Molin</p>
+          </div>
+          <button type="button" class="btn" id="toggleUnitNotesBtn" aria-expanded="false" aria-controls="unitNotesContainer">
+            Open Unit-by-Unit Notes (Unit 1–4)
+          </button>
+        </div>
+
+        <div id="unitNotesContainer" class="unit-notes-drawer" hidden>
+          <div class="unit-selector-bar" role="tablist" aria-label="Select unit notes">
+            <button type="button" class="tab-btn active" data-unit-tab="1">Unit 1</button>
+            <button type="button" class="tab-btn" data-unit-tab="2">Unit 2</button>
+            <button type="button" class="tab-btn" data-unit-tab="3">Unit 3</button>
+            <button type="button" class="tab-btn" data-unit-tab="4">Unit 4</button>
+            <button type="button" class="tab-btn" data-unit-tab="all">All Units</button>
+          </div>
+
+          <div class="study-notes-grid single-unit">
+            <article class="study-note-card" data-unit="1">
+            <h3>Unit 1: Data Science Foundations &amp; Life Cycle</h3>
+            <p><strong>Reference:</strong> Joel Grus, <em>Data Science from Scratch</em></p>
+            <h4>1. Data Science Life Cycle</h4>
+            <ol class="books-list">
+              <li>Problem Definition &amp; Business Understanding</li>
+              <li>Data Collection (APIs, CSVs, databases, web scraping, surveys)</li>
+              <li>Data Cleaning &amp; Preprocessing</li>
+              <li>Exploratory Data Analysis (EDA) &amp; Visualization</li>
+              <li>Modeling, Evaluation &amp; Deployment</li>
+            </ol>
+            <h4>2. Types of Data</h4>
+            <ul>
+              <li><strong>Structured:</strong> Fixed rows/columns (SQL tables, Excel spreadsheets).</li>
+              <li><strong>Semi-Structured:</strong> Self-describing tags/keys (JSON, XML, logs).</li>
+              <li><strong>Unstructured:</strong> No predefined schema (images, audio, video, raw text).</li>
+            </ul>
+            <h4>3. Roles</h4>
+            <p><strong>Data Analyst</strong> (reporting/EDA), <strong>Data Engineer</strong> (pipelines/ETL), <strong>Data Scientist</strong> (statistical modeling &amp; ML).</p>
+          </article>
+
+          <article class="study-note-card" data-unit="2">
+            <h3>Unit 2: NumPy Arrays &amp; Linear Algebra</h3>
+            <p><strong>Reference:</strong> Wes McKinney, <em>Python for Data Analysis</em></p>
+            <ul>
+              <li><strong>ndarray:</strong> Homogeneous, fixed-type N-dimensional array; far faster and more compact than Python lists.</li>
+              <li><strong>Key Attributes:</strong> <code>arr.shape</code>, <code>arr.ndim</code>, <code>arr.dtype</code>, <code>arr.size</code>.</li>
+              <li><strong>Broadcasting:</strong> Automatically stretches smaller arrays across larger shapes during element-wise arithmetic (e.g., <code>arr + 10</code>).</li>
+              <li><strong>Aggregations &amp; Linear Algebra:</strong> <code>np.mean()</code>, <code>np.sum(axis=0)</code>, <code>np.std()</code>, <code>np.dot(A, B)</code> / <code>A @ B</code>, <code>A.T</code> (transpose), <code>np.linalg.inv()</code>.</li>
+            </ul>
+            <pre class="code-snippet">import numpy as np
+a = np.array([[1, 2], [3, 4]])
+print("Mean:", a.mean(), "Col sum:", a.sum(axis=0))
+print("Dot:\n", a @ a.T)</pre>
+          </article>
+
+          <article class="study-note-card" data-unit="3">
+            <h3>Unit 3: pandas Series &amp; DataFrames</h3>
+            <p><strong>Reference:</strong> Wes McKinney &amp; Stefanie Molin</p>
+            <ul>
+              <li><strong>Series:</strong> 1D labeled array (<code>pd.Series([10, 20], index=['a', 'b'])</code>).</li>
+              <li><strong>DataFrame:</strong> 2D tabular structure with labeled rows and columns.</li>
+              <li><strong>Loading Data:</strong> <code>pd.read_csv('data.csv')</code>, <code>df.head()</code>, <code>df.info()</code>, <code>df.describe()</code>.</li>
+              <li><strong>Indexing:</strong> <code>df.loc[row_label, col_label]</code> (label-based) vs <code>df.iloc[row_pos, col_pos]</code> (integer position-based).</li>
+              <li><strong>Filtering &amp; Columns:</strong> <code>df[df['marks'] &gt; 75]</code>; add <code>df['grade'] = ...</code>; drop <code>df.drop(columns=['col'])</code>.</li>
+            </ul>
+            <pre class="code-snippet">import pandas as pd
+df = pd.DataFrame({"Name": ["Riya", "Kabir"], "Marks": [88, 72]})
+top = df[df["Marks"] &gt;= 80]</pre>
+          </article>
+
+          <article class="study-note-card" data-unit="4">
+            <h3>Unit 4: Data Cleaning, Merging &amp; GroupBy</h3>
+            <p><strong>Reference:</strong> Stefanie Molin, <em>Hands-On Data Analysis with Pandas</em></p>
+            <ul>
+              <li><strong>Missing Data:</strong> Detect with <code>df.isna().sum()</code>; drop with <code>df.dropna()</code>; impute with <code>df.fillna(df['col'].mean())</code>.</li>
+              <li><strong>Duplicates &amp; Types:</strong> <code>df.drop_duplicates()</code>, <code>df['col'].astype(int)</code>.</li>
+              <li><strong>Combining DataFrames:</strong>
+                <ul>
+                  <li><code>pd.merge(df1, df2, on='id', how='inner')</code> (SQL-style join).</li>
+                  <li><code>df1.join(df2)</code> (index-based join).</li>
+                  <li><code>pd.concat([df1, df2], axis=0)</code> (stacking rows or columns).</li>
+                </ul>
+              </li>
+              <li><strong>GroupBy (Split-Apply-Combine):</strong> <code>df.groupby('dept')['marks'].agg(['mean', 'max', 'count'])</code>.</li>
+            </ul>
+          </article>
+          </div>
+
+          <div class="unit-pager">
+            <button type="button" class="btn btn-outline" id="prevUnitBtn">← Unit 1</button>
+            <button type="button" class="btn btn-outline" id="nextUnitBtn">Unit 2 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Prescribed KUK Reference Books -->
+      <section class="panel" id="reference-books" aria-label="Prescribed KUK Reference Books">
+        <div class="panel-header">
+          <h2>Prescribed KUK Reference Books (Scheme D)</h2>
+          <a href="0ef5a6ae-782e-4b85-aa26-98efe213221a.pdf" target="_blank" rel="noopener noreferrer" class="text-link">Official Syllabus PDF →</a>
+        </div>
+        <ol class="books-list">
+          <li><strong>Wes McKinney</strong>, <em>Python for Data Analysis</em>, O’Reilly Media, 2nd Edition, 2018.</li>
+          <li><strong>Joel Grus</strong>, <em>Data Science from Scratch: First Principles with Python</em>, O’Reilly Media, 2nd Edition, 2019.</li>
+          <li><strong>Allen B. Downey</strong>, <em>Think Stats: Probability and Statistics for Programmers</em>, O’Reilly Media, 2nd Edition, 2014.</li>
+          <li><strong>Peter Bruce, Andrew Bruce, and Peter Gedeck</strong>, <em>Practical Statistics for Data Scientists</em>, O’Reilly Media, 2nd Edition, 2020.</li>
+          <li><strong>Stefanie Molin</strong>, <em>Hands-On Data Analysis with Pandas</em>, Packt Publishing, 2nd Edition, 2021.</li>
+        </ol>
+      </section>
+
+      <section class="panel" aria-label="W3Schools Data Science study material">
+        <div class="panel-header">
+          <h2>W3Schools Study Material</h2>
+          <a href="https://www.w3schools.com/datascience/" target="_blank" rel="noopener noreferrer" class="text-link">Data Science Home →</a>
+        </div>
+        <div class="card-actions">
+          <a href="https://www.w3schools.com/datascience/" target="_blank" rel="noopener noreferrer" class="btn">Data Science Tutorial</a>
+          <a href="https://www.w3schools.com/python/numpy/default.asp" target="_blank" rel="noopener noreferrer" class="btn btn-outline">NumPy Tutorial</a>
+          <a href="https://www.w3schools.com/python/pandas/default.asp" target="_blank" rel="noopener noreferrer" class="btn btn-outline">pandas Tutorial</a>
+        </div>
       </section>
 
       <nav class="subject-pager" aria-label="Subject pager">

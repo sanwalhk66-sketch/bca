@@ -11,7 +11,17 @@
         if (localStorage.getItem('bca-theme') === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
-      } catch (e) {}
+        var raw = localStorage.getItem('bca-session') || sessionStorage.getItem('bca-session');
+        var sess = raw ? JSON.parse(raw) : null;
+        if (!sess || !sess.userId) {
+          document.documentElement.style.visibility = 'hidden';
+          var current = (window.location.pathname.split('/').pop() || 'index.html') + window.location.search;
+          window.location.replace('login.html?next=' + encodeURIComponent(current));
+        }
+      } catch (e) {
+        document.documentElement.style.visibility = 'hidden';
+        window.location.replace('login.html');
+      }
     })();
   </script>
 </head>
@@ -34,6 +44,7 @@
     </div>
 
     <div class="topbar-right">
+      <div id="authControls" class="auth-controls"></div>
       <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
         <span id="themeIcon">🌙</span>
         <span id="themeLabel">Dark</span>
@@ -51,6 +62,7 @@
           <li><a href="notes.html"><span class="sidebar-link-main"><span>📚</span><span>Notes &amp; Guides</span></span></a></li>
           <li><a href="fee-structure.html"><span class="sidebar-link-main"><span>💳</span><span>Fee Structure (2026–27)</span></span></a></li>
           <li><a href="resources.html"><span class="sidebar-link-main"><span>🔗</span><span>Links &amp; Resources</span></span></a></li>
+          <li><a href="login.html"><span class="sidebar-link-main"><span>👤</span><span>Student Account</span></span></a></li>
         </ul>
       </div>
 
@@ -78,10 +90,16 @@
         <div class="page-header">
           <div>
             <h1>Introduction to Web Technologies</h1>
-            <p>BCA First Semester &bull; Course Code: B25-CIL-102 &bull; 4 Units</p>
+            <p>BCA First Semester &bull; Course Code: B25-CIL-102 &bull; Course Type: CC-B1</p>
+            <div class="meta-strip">
+              <span class="badge">Credits: 4 (2T + 2P)</span>
+              <span class="badge">Max Marks: 100 (30 Int. + 70 Ext.)</span>
+              <span class="badge">60 Contact Hours</span>
+            </div>
           </div>
           <div class="page-header-actions">
-            <a href="notes.html" class="btn btn-outline">Quick Notes</a>
+            <a href="#study-notes" class="btn">Jump to Notes</a>
+            <a href="#reference-books" class="btn btn-outline">KUK Books</a>
           </div>
         </div>
       </div>
@@ -152,6 +170,135 @@
             <li class="topic-item"><label><input type="checkbox" data-topic-id="u4-6"><span>Web development workflow</span></label></li>
           </ul>
         </article>
+      </section>
+
+      <!-- Detailed Study Notes from KUK Prescribed Books -->
+      <section class="panel" id="study-notes" aria-label="Unit-wise study notes">
+        <div class="panel-header">
+          <div>
+            <h2>Unit-by-Unit Study Notes (KUK Prescribed Books)</h2>
+            <p class="card-meta">Thomas A. Powell &bull; Jon Duckett &bull; Robin Nixon &bull; Godbole &amp; Kahate</p>
+          </div>
+          <button type="button" class="btn" id="toggleUnitNotesBtn" aria-expanded="false" aria-controls="unitNotesContainer">
+            Open Unit-by-Unit Notes (Unit 1–4)
+          </button>
+        </div>
+
+        <div id="unitNotesContainer" class="unit-notes-drawer" hidden>
+          <div class="unit-selector-bar" role="tablist" aria-label="Select unit notes">
+            <button type="button" class="tab-btn active" data-unit-tab="1">Unit 1</button>
+            <button type="button" class="tab-btn" data-unit-tab="2">Unit 2</button>
+            <button type="button" class="tab-btn" data-unit-tab="3">Unit 3</button>
+            <button type="button" class="tab-btn" data-unit-tab="4">Unit 4</button>
+            <button type="button" class="tab-btn" data-unit-tab="all">All Units</button>
+          </div>
+
+          <div class="study-notes-grid single-unit">
+            <article class="study-note-card" data-unit="1">
+            <h3>Unit 1: Internet &amp; Web Fundamentals</h3>
+            <p><strong>Reference:</strong> Godbole &amp; Kahate, <em>Web Technologies</em></p>
+            <h4>1. WWW &amp; Core Protocols</h4>
+            <ul>
+              <li><strong>WWW:</strong> Invented by Tim Berners-Lee (1989) at CERN using HTTP, HTML, and URLs.</li>
+              <li><strong>IP Address:</strong> Unique numerical identifier for a device on a network (IPv4 32-bit, IPv6 128-bit).</li>
+              <li><strong>DNS (Domain Name System):</strong> Translates human-readable domains (<code>example.com</code>) into IP addresses.</li>
+              <li><strong>HTTP vs HTTPS:</strong> HTTP transfers web pages over port 80; HTTPS adds TLS/SSL encryption over port 443.</li>
+              <li><strong>FTP (File Transfer Protocol):</strong> Used to upload/download files between client and server (ports 20/21).</li>
+            </ul>
+            <h4>2. Network Scopes &amp; Client-Server Model</h4>
+            <ul>
+              <li><strong>Internet:</strong> Global public network. <strong>Intranet:</strong> Private internal network for an organization. <strong>Extranet:</strong> Controlled external access to part of an intranet.</li>
+              <li><strong>Client-Server Model:</strong> Browser (client) sends an HTTP Request (GET/POST); Web Server processes it and returns an HTTP Response (status code like <code>200 OK</code>, <code>404 Not Found</code> + HTML/CSS/JS).</li>
+            </ul>
+          </article>
+
+          <article class="study-note-card" data-unit="2">
+            <h3>Unit 2: HTML Structure, Tables &amp; Forms</h3>
+            <p><strong>Reference:</strong> Jon Duckett &amp; Thomas A. Powell</p>
+            <h4>1. Document Boilerplate &amp; Text Tags</h4>
+            <ul>
+              <li><code>&lt;!DOCTYPE html&gt;</code> declares HTML5. Root <code>&lt;html&gt;</code> wraps <code>&lt;head&gt;</code> (metadata, title, links) and <code>&lt;body&gt;</code> (visible content).</li>
+              <li><strong>Formatting:</strong> <code>&lt;h1&gt;</code>–<code>&lt;h6&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;strong&gt;</code>/<code>&lt;b&gt;</code>, <code>&lt;em&gt;</code>/<code>&lt;i&gt;</code>, <code>&lt;u&gt;</code>, <code>&lt;sup&gt;</code>, <code>&lt;sub&gt;</code>.</li>
+              <li><strong>Links, Media &amp; Lists:</strong> <code>&lt;a href="..."&gt;</code>, <code>&lt;img src="..." alt="..."&gt;</code>, <code>&lt;ul&gt;</code> (unordered), <code>&lt;ol&gt;</code> (ordered), <code>&lt;dl&gt;</code> (definition).</li>
+            </ul>
+            <h4>2. Tables &amp; Forms</h4>
+            <ul>
+              <li><strong>Tables:</strong> <code>&lt;table&gt;</code>, <code>&lt;tr&gt;</code>, <code>&lt;th&gt;</code>, <code>&lt;td&gt;</code>; merge cells using <code>colspan</code> and <code>rowspan</code>.</li>
+              <li><strong>Forms:</strong> <code>&lt;form action="..." method="POST"&gt;</code> with <code>&lt;label&gt;</code>, <code>&lt;fieldset&gt;</code>, <code>&lt;input&gt;</code> (text, email, password, radio, checkbox, submit), <code>&lt;select&gt;</code>, and <code>&lt;textarea&gt;</code>.</li>
+            </ul>
+            <pre class="code-snippet">&lt;table border="1"&gt;
+  &lt;tr&gt;&lt;th colspan="2"&gt;BCA Sem 1&lt;/th&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;CIL101&lt;/td&gt;&lt;td&gt;Python&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;</pre>
+          </article>
+
+          <article class="study-note-card" data-unit="3">
+            <h3>Unit 3: CSS Styling, Box Model &amp; Layouts</h3>
+            <p><strong>Reference:</strong> Thomas A. Powell, <em>HTML &amp; CSS: The Complete Reference</em></p>
+            <h4>1. Types of CSS &amp; Selectors</h4>
+            <ul>
+              <li><strong>Inline:</strong> <code>style="..."</code> on an element. <strong>Internal:</strong> <code>&lt;style&gt;</code> in <code>&lt;head&gt;</code>. <strong>External:</strong> Separate <code>.css</code> file linked with <code>&lt;link rel="stylesheet"&gt;</code> (best practice).</li>
+              <li><strong>Selectors:</strong> Element (<code>p</code>), Class (<code>.card</code>), ID (<code>#header</code>), Group (<code>h1, h2</code>), Descendant (<code>nav a</code>).</li>
+            </ul>
+            <h4>2. CSS Box Model</h4>
+            <div class="formula-box">
+              <strong>Box Model Layers (Inside &rarr; Out):</strong><br>
+              Content &rarr; Padding (inner space) &rarr; Border &rarr; Margin (outer space).<br>
+              Tip: Use <code>box-sizing: border-box;</code> so width includes padding and border.
+            </div>
+            <h4>3. Modern Layouts: Flexbox &amp; Grid</h4>
+            <ul>
+              <li><strong>Flexbox (1D):</strong> <code>display: flex;</code> aligns items along a row or column using <code>justify-content</code> and <code>align-items</code>.</li>
+              <li><strong>CSS Grid (2D):</strong> <code>display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;</code> arranges rows and columns together.</li>
+            </ul>
+          </article>
+
+          <article class="study-note-card" data-unit="4">
+            <h3>Unit 4: Website Organization, Accessibility &amp; Deployment</h3>
+            <p><strong>Reference:</strong> Jon Duckett &amp; Robin Nixon</p>
+            <ul>
+              <li><strong>Folder Structure:</strong> Keep <code>index.html</code> at root, styles in <code>css/</code> or <code>style.css</code>, scripts in <code>js/</code>, and assets in <code>images/</code>. Use lowercase hyphenated names (e.g., <code>web-tech.html</code>).</li>
+              <li><strong>Responsive Design:</strong> Include <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</code>, fluid widths (<code>%</code>, <code>fr</code>), and CSS <code>@media</code> queries.</li>
+              <li><strong>Web Accessibility (a11y):</strong> Use semantic tags (<code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;footer&gt;</code>), descriptive <code>alt</code> text on images, clear heading hierarchy, and sufficient color contrast.</li>
+              <li><strong>Publishing Static Sites:</strong> Test locally in browser DevTools, push to GitHub, and deploy via GitHub Pages, Netlify, or Cloudflare Pages.</li>
+            </ul>
+          </article>
+          </div>
+
+          <div class="unit-pager">
+            <button type="button" class="btn btn-outline" id="prevUnitBtn">← Unit 1</button>
+            <button type="button" class="btn btn-outline" id="nextUnitBtn">Unit 2 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Prescribed KUK Reference Books -->
+      <section class="panel" id="reference-books" aria-label="Prescribed KUK Reference Books">
+        <div class="panel-header">
+          <h2>Prescribed KUK Reference Books (Scheme D)</h2>
+          <a href="0ef5a6ae-782e-4b85-aa26-98efe213221a.pdf" target="_blank" rel="noopener noreferrer" class="text-link">Official Syllabus PDF →</a>
+        </div>
+        <ol class="books-list">
+          <li><strong>Thomas A. Powell</strong>, <em>HTML and CSS: The Complete Reference</em>, McGraw-Hill Education, 5th Edition.</li>
+          <li><strong>Jon Duckett</strong>, <em>HTML and CSS: Design and Build Websites</em>, Wiley, Latest Edition.</li>
+          <li><strong>Robin Nixon</strong>, <em>Learning PHP, MySQL &amp; JavaScript with HTML5, CSS3 &amp; jQuery</em>, O'Reilly, 5th Edition (extended reference).</li>
+          <li><strong>Achyut Godbole &amp; Atul Kahate</strong>, <em>Web Technologies: TCP/IP to Internet Application Architectures</em>, McGraw-Hill Education.</li>
+          <li><strong>Ivan Bayross</strong>, <em>Web Enabled Commercial Application Development Using HTML, DHTML, JavaScript, Perl and CGI</em>, BPB Publications.</li>
+        </ol>
+      </section>
+
+      <section class="panel" aria-label="W3Schools Web Technologies study material">
+        <div class="panel-header">
+          <h2>W3Schools Study Material</h2>
+          <a href="https://www.w3schools.com/html/" target="_blank" rel="noopener noreferrer" class="text-link">HTML &amp; CSS Home →</a>
+        </div>
+        <div class="card-actions">
+          <a href="https://www.w3schools.com/html/" target="_blank" rel="noopener noreferrer" class="btn">HTML Tutorial</a>
+          <a href="https://www.w3schools.com/html/html_forms.asp" target="_blank" rel="noopener noreferrer" class="btn btn-outline">HTML Forms</a>
+          <a href="https://www.w3schools.com/css/" target="_blank" rel="noopener noreferrer" class="btn">CSS Tutorial</a>
+          <a href="https://www.w3schools.com/css/css3_flexbox.asp" target="_blank" rel="noopener noreferrer" class="btn btn-outline">CSS Flexbox</a>
+          <a href="https://www.w3schools.com/css/css_grid.asp" target="_blank" rel="noopener noreferrer" class="btn btn-outline">CSS Grid</a>
+        </div>
       </section>
 
       <nav class="subject-pager" aria-label="Subject pager">
