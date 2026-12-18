@@ -1,6 +1,5 @@
-// Optional pre-configured Supabase credentials for GitHub Pages shared database.
-// You can either fill these in here before pushing, or configure them inside the "Cloud DB" button in the UI.
+// Pre-configured Supabase credentials for GitHub Pages shared database.
 window.ATTENDANCE_CLOUD_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseUrl: 'https://joabeqppuqmyxaqrukrc.supabase.co',
+  supabaseAnonKey: 'sb_publishable_Xx517jKJFtY2RZrtuScEPQ_UmIKLEyV'
 };

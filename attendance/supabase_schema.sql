@@ -56,6 +56,10 @@ CREATE TABLE IF NOT EXISTS public.att_records (
   UNIQUE (user_id, class_id, date_str)
 );
 
+CREATE INDEX IF NOT EXISTS idx_att_records_user_class ON public.att_records (user_id, class_id);
+CREATE INDEX IF NOT EXISTS idx_att_records_date ON public.att_records (date_str DESC);
+CREATE INDEX IF NOT EXISTS idx_att_records_class_id ON public.att_records (class_id);
+
 -- ============================================================================
 -- Seed Default Teacher, Student & BCA Sem 1 Classes
 -- ============================================================================
@@ -94,7 +98,8 @@ CREATE OR REPLACE FUNCTION public.mark_attendance_geofenced(
 )
 RETURNS JSONB
 LANGUAGE plpgsql
-SECURITY DEFINER
+SECURITY INVOKER
+SET search_path = public
 AS $$
 DECLARE
   v_cls RECORD;
@@ -174,6 +179,9 @@ CREATE POLICY "allow_all_sessions" ON public.att_class_sessions FOR ALL TO anon,
 DROP POLICY IF EXISTS "allow_all_records" ON public.att_records;
 CREATE POLICY "allow_all_records" ON public.att_records FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT ALL ON public.att_users, public.att_classes, public.att_class_sessions, public.att_records TO anon, authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.mark_attendance_geofenced(BIGINT, BIGINT, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
 
 -- Storage Bucket for Live Captured Student Photos
@@ -188,6 +196,10 @@ CREATE POLICY "public_read_attendance_photos" ON storage.objects
 DROP POLICY IF EXISTS "anon_upload_attendance_photos" ON storage.objects;
 CREATE POLICY "anon_upload_attendance_photos" ON storage.objects
   FOR INSERT TO anon, authenticated WITH CHECK (bucket_id = 'attendance-photos');
+
+DROP POLICY IF EXISTS "anon_update_attendance_photos" ON storage.objects;
+CREATE POLICY "anon_update_attendance_photos" ON storage.objects
+  FOR UPDATE TO anon, authenticated USING (bucket_id = 'attendance-photos') WITH CHECK (bucket_id = 'attendance-photos');
 
 DROP POLICY IF EXISTS "anon_delete_attendance_photos" ON storage.objects;
 CREATE POLICY "anon_delete_attendance_photos" ON storage.objects
