@@ -365,7 +365,8 @@
         throw new Error('Invalid classroom PIN. Ask your teacher for today\'s live class PIN.');
       }
       const dist = haversineMeters(Number(body.lat), Number(body.lng), cls.classroom_lat, cls.classroom_lng);
-      if (dist > cls.radius_meters) {
+      const effAllowed = cls.radius_meters + Math.min(Math.max(Number(body.accuracy || 0), 0), 75);
+      if (dist > effAllowed) {
         throw new Error('Outside classroom! You are ' + dist.toFixed(1) + 'm away from ' + cls.room_name + ' (allowed: ' + cls.radius_meters + 'm).');
       }
       if (!body.photo_data_url || !body.photo_data_url.startsWith('data:image/')) {
@@ -537,7 +538,7 @@
       },
       opts.headers || {}
     );
-    const res = await fetch(cfg.supabaseUrl + relPath, Object.assign({}, opts, { headers: headers }));
+    const res = await fetch(cfg.supabaseUrl + relPath, Object.assign({ cache: 'no-store' }, opts, { headers: headers }));
     const text = await res.text();
     let data = null;
     try {
@@ -876,7 +877,7 @@
       return localApi(path, options);
     }
     const clean = path.startsWith('/') ? '.' + path : path;
-    const res = await fetch(clean, Object.assign({ credentials: 'same-origin' }, options || {}));
+    const res = await fetch(clean, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, options || {}));
     const data = await res.json().catch(function () {
       return {};
     });
@@ -1068,6 +1069,7 @@
     document.querySelectorAll('[data-view-panel]').forEach(function (p) {
       p.hidden = p.dataset.viewPanel !== target;
     });
+    if (target === 'mark') loadClasses();
     if (target === 'history') loadMyAttendance();
     if (target === 'teacher' && isTeacher()) {
       loadAllAttendance();
@@ -1182,8 +1184,10 @@
     const cls = getSelectedClass();
     if (!cls || !currentGps) return;
     const dist = haversineMeters(currentGps.lat, currentGps.lng, cls.classroom_lat, cls.classroom_lng);
+    const accBuffer = Math.min(Math.max(Number(currentGps.accuracy || 0), 0), 75);
+    const effAllowed = Number(cls.radius_meters || 50) + accBuffer;
     currentGps.distance = dist;
-    currentGps.inside = dist <= cls.radius_meters;
+    currentGps.inside = dist <= effAllowed;
     const accText = currentGps.accuracy ? ' (±' + Math.round(currentGps.accuracy) + 'm GPS)' : '';
 
     if (currentGps.inside) {
@@ -1242,9 +1246,11 @@
 
   checkGpsBtn.addEventListener('click', async function () {
     hideAlert(markMsg);
-    gpsBadge.textContent = 'Locating...';
+    gpsBadge.textContent = 'Syncing & Locating...';
     gpsBadge.className = 'badge badge-neutral';
     try {
+      // Always pull the latest teacher-saved classroom location before checking GPS
+      await loadClasses();
       const pos = await getBrowserGps();
       currentGps = pos;
       evaluateGpsAgainstSelectedClass();
@@ -1254,6 +1260,13 @@
       gpsBadge.className = 'badge badge-err';
       gpsDetails.textContent = err.message;
       updateSubmitState();
+    }
+  });
+
+  // Automatically refresh classroom location when student returns to this tab
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && currentUser) {
+      loadClasses().catch(function () {});
     }
   });
 
@@ -1699,8 +1712,9 @@
           active: true
         })
       });
+      const roomLabel = document.getElementById('geoRoom').value.trim();
       await loadClasses();
-      showAlert(teacherMsg, 'Classroom geofence saved!', 'ok');
+      showAlert(teacherMsg, 'Classroom geofence saved for ' + roomLabel + '! (Tip: use "Set ALL Classes" to move other classes too.)', 'ok');
     } catch (err) {
       showAlert(teacherMsg, err.message, 'err');
     }

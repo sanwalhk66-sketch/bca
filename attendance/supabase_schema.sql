@@ -104,6 +104,7 @@ AS $$
 DECLARE
   v_cls RECORD;
   v_dist DOUBLE PRECISION;
+  v_eff_allowed DOUBLE PRECISION;
   v_dlat DOUBLE PRECISION;
   v_dlng DOUBLE PRECISION;
   v_a DOUBLE PRECISION;
@@ -132,7 +133,10 @@ BEGIN
   v_a := SIN(v_dlat / 2)^2 + COS(RADIANS(p_lat)) * COS(RADIANS(v_cls.classroom_lat)) * SIN(v_dlng / 2)^2;
   v_dist := 6371000.0 * 2.0 * ATAN2(SQRT(v_a), SQRT(1.0 - v_a));
 
-  IF v_dist > v_cls.radius_meters THEN
+  -- Account for indoor GPS drift (capped at 75m)
+  v_eff_allowed := v_cls.radius_meters + LEAST(GREATEST(COALESCE(p_accuracy, 0), 0), 75);
+
+  IF v_dist > v_eff_allowed THEN
     RAISE EXCEPTION 'Outside classroom! You are %m away from % (allowed: %m).',
       ROUND(v_dist::NUMERIC, 1), v_cls.room_name, ROUND(v_cls.radius_meters::NUMERIC, 0);
   END IF;
