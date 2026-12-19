@@ -267,9 +267,7 @@
     if (cleanPath === '/api/classes' && method === 'GET') {
       const classes = readJson(L_CLASSES, []);
       const records = readJson(L_RECORDS, []);
-      const visibleClasses = user.role === 'teacher'
-        ? classes.filter(function (c) { return (c.teacher_id || 1) === user.id; })
-        : classes;
+      const visibleClasses = classes;
       const out = visibleClasses.map(function (c) {
         const copy = Object.assign({}, c);
         copy.pin_required = Boolean(c.session_pin);
@@ -284,7 +282,7 @@
     }
 
     if (cleanPath === '/api/classes' && method === 'POST') {
-      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
       const classes = readJson(L_CLASSES, []);
       const nextId = classes.reduce(function (m, c) { return Math.max(m, c.id); }, 0) + 1;
       classes.push({
@@ -305,7 +303,7 @@
     }
 
     if (cleanPath === '/api/classes/set-all-location' && method === 'PUT') {
-      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
       const classes = readJson(L_CLASSES, []).map(function (c) {
         if ((c.teacher_id || 1) !== user.id) return c;
         return Object.assign({}, c, {
@@ -320,7 +318,7 @@
 
     const locMatch = cleanPath.match(/^\/api\/classes\/(\d+)\/location$/);
     if (locMatch && method === 'PUT') {
-      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
       const cid = Number(locMatch[1]);
       const allCls = readJson(L_CLASSES, []);
       const targetCls = allCls.find(function (c) { return c.id === cid; });
@@ -342,7 +340,7 @@
 
     const sessMatch = cleanPath.match(/^\/api\/classes\/(\d+)\/session$/);
     if (sessMatch && method === 'POST') {
-      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
       const cid = Number(sessMatch[1]);
       const allCls = readJson(L_CLASSES, []);
       const targetCls = allCls.find(function (c) { return c.id === cid; });
@@ -366,7 +364,7 @@
 
     const delClsMatch = cleanPath.match(/^\/api\/classes\/(\d+)$/);
     if (delClsMatch && method === 'DELETE') {
-      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
       const cid = Number(delClsMatch[1]);
       const allCls = readJson(L_CLASSES, []);
       const targetCls = allCls.find(function (c) { return c.id === cid; });
@@ -382,7 +380,7 @@
       if (!cls) throw new Error('Class not found.');
       if (!cls.active) throw new Error('Attendance is currently closed for this class.');
       if (cls.session_pin && String(body.session_pin || '').trim() !== cls.session_pin) {
-        throw new Error('Invalid classroom PIN. Ask your teacher for today\'s live class PIN.');
+        throw new Error('Invalid classroom PIN. Ask the admin for today\'s live class PIN.');
       }
       const dist = haversineMeters(Number(body.lat), Number(body.lng), cls.classroom_lat, cls.classroom_lng);
       const effAllowed = cls.radius_meters + Math.min(Math.max(Number(body.accuracy || 0), 0), 75);
@@ -477,13 +475,13 @@
     }
 
     if (cleanPath === '/api/attendance/all') {
-      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
       const cid = urlObj.searchParams.get('class_id');
       const d = urlObj.searchParams.get('date');
       const q = (urlObj.searchParams.get('search') || '').trim().toLowerCase();
       const users = readJson(L_USERS, []);
       const classes = readJson(L_CLASSES, []);
-      const myClassIds = new Set(classes.filter(function (c) { return (c.teacher_id || 1) === user.id; }).map(function (c) { return c.id; }));
+      const myClassIds = new Set(classes.map(function (c) { return c.id; }));
       const records = readJson(L_RECORDS, [])
         .slice()
         .reverse()
@@ -511,7 +509,7 @@
 
     const delRecMatch = cleanPath.match(/^\/api\/attendance\/(\d+)$/);
     if (delRecMatch && method === 'DELETE') {
-      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
       const rid = Number(delRecMatch[1]);
       const records = readJson(L_RECORDS, []);
       const classes = readJson(L_CLASSES, []);
@@ -688,11 +686,8 @@
     if (!user) throw new Error('Authentication required.');
 
     if (cleanPath === '/api/classes' && method === 'GET') {
-      const clsUrl = user.role === 'teacher'
-        ? '/rest/v1/att_classes?teacher_id=eq.' + user.id + '&order=id.asc'
-        : '/rest/v1/att_classes?order=id.asc';
       const [classes, myToday] = await Promise.all([
-        sbFetch(clsUrl),
+        sbFetch('/rest/v1/att_classes?order=id.asc'),
         sbFetch('/rest/v1/att_records?user_id=eq.' + user.id + '&date_str=eq.' + encodeURIComponent(today) + '&select=class_id,marked_at,distance_meters,photo_url')
       ]);
       const out = (classes || []).map(function (c) {
@@ -706,7 +701,7 @@
     }
 
     if (cleanPath === '/api/classes' && method === 'POST') {
-      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
       const inserted = await sbFetch('/rest/v1/att_classes', {
         method: 'POST',
         headers: { Prefer: 'return=representation' },
@@ -727,8 +722,8 @@
     }
 
     if (cleanPath === '/api/classes/set-all-location' && method === 'PUT') {
-      if (user.role !== 'teacher') throw new Error('Teacher access required.');
-      await sbFetch('/rest/v1/att_classes?teacher_id=eq.' + user.id, {
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
+      await sbFetch('/rest/v1/att_classes?id=gt.0', {
         method: 'PATCH',
         body: JSON.stringify({
           classroom_lat: Number(body.classroom_lat),
@@ -741,7 +736,7 @@
 
     const locMatch = cleanPath.match(/^\/api\/classes\/(\d+)\/location$/);
     if (locMatch && method === 'PUT') {
-      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
       const ownRows = await sbFetch('/rest/v1/att_classes?id=eq.' + locMatch[1] + '&select=id,teacher_id');
       if (!ownRows || !ownRows[0]) throw new Error('Class not found.');
       if (Number(ownRows[0].teacher_id) !== Number(user.id)) throw new Error('You can only change the location of your own assigned subject.');
@@ -760,7 +755,7 @@
 
     const sessMatch = cleanPath.match(/^\/api\/classes\/(\d+)\/session$/);
     if (sessMatch && method === 'POST') {
-      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
       const cid = Number(sessMatch[1]);
       const ownRows = await sbFetch('/rest/v1/att_classes?id=eq.' + cid + '&select=id,teacher_id');
       if (!ownRows || !ownRows[0]) throw new Error('Class not found.');
@@ -783,7 +778,7 @@
 
     const delClsMatch = cleanPath.match(/^\/api\/classes\/(\d+)$/);
     if (delClsMatch && method === 'DELETE') {
-      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
       const ownRows = await sbFetch('/rest/v1/att_classes?id=eq.' + delClsMatch[1] + '&select=id,teacher_id');
       if (!ownRows || !ownRows[0]) throw new Error('Class not found.');
       if (Number(ownRows[0].teacher_id) !== Number(user.id)) throw new Error('You can only delete your own assigned subject.');
@@ -867,7 +862,7 @@
     }
 
     if (cleanPath === '/api/attendance/all') {
-      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
       const cid = urlObj.searchParams.get('class_id');
       const d = urlObj.searchParams.get('date');
       const q = (urlObj.searchParams.get('search') || '').trim().toLowerCase();
@@ -879,7 +874,7 @@
       const [records, users, classes] = await Promise.all([
         sbFetch(recUrl),
         sbFetch('/rest/v1/att_users?select=id,name,roll_no,email'),
-        sbFetch('/rest/v1/att_classes?teacher_id=eq.' + user.id + '&select=id,course_code,title,room_name,classroom_lat,classroom_lng,teacher_id')
+        sbFetch('/rest/v1/att_classes?select=id,course_code,title,room_name,classroom_lat,classroom_lng,teacher_id')
       ]);
       const myClassIds = new Set((classes || []).map(function (c) { return c.id; }));
 
@@ -906,7 +901,7 @@
 
     const delRecMatch = cleanPath.match(/^\/api\/attendance\/(\d+)$/);
     if (delRecMatch && method === 'DELETE') {
-      if (user.role !== 'teacher') throw new Error('Teacher access required.');
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
       const recRows = await sbFetch('/rest/v1/att_records?id=eq.' + delRecMatch[1] + '&select=id,class_id');
       if (recRows && recRows[0]) {
         const clsRows = await sbFetch('/rest/v1/att_classes?id=eq.' + recRows[0].class_id + '&select=id,teacher_id');
@@ -1266,7 +1261,7 @@
     }
     if (!cls.active) {
       submitAttendanceBtn.disabled = true;
-      submitHint.textContent = 'Attendance is currently closed by the teacher for this class.';
+      submitHint.textContent = 'Attendance is currently closed by the admin for this class.';
       return;
     }
     if (cls.marked_today) {
@@ -1286,7 +1281,7 @@
     } else if (!photoOk) {
       submitHint.textContent = 'Step 2 required: Capture your live photo from the camera.';
     } else {
-      submitHint.textContent = 'Enter the live classroom PIN displayed by your teacher.';
+      submitHint.textContent = 'Enter the live classroom PIN displayed by admin.';
     }
   }
 
@@ -2254,7 +2249,7 @@
       ' (' +
       user.roll_no +
       ') • ' +
-      (user.role === 'teacher' ? 'Teacher/Admin' : 'Student') +
+      (user.role === 'teacher' ? 'Admin' : 'Student') +
       modeTag;
     const teacherAllowed = isTeacher();
     document.getElementById('teacherTabBtn').hidden = !teacherAllowed;

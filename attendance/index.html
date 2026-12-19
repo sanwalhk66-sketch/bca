@@ -55,7 +55,7 @@
 
       <form id="loginForm" class="stack-form">
         <div class="field">
-          <label for="loginIdentifier">Roll Number (Students) / Teacher Email</label>
+          <label for="loginIdentifier">Roll Number (Students) / Admin Email</label>
           <input type="text" id="loginIdentifier" placeholder="e.g. BCA-2026-01 or teacher@dcsa.kuk" required>
         </div>
         <div class="field">
@@ -66,7 +66,7 @@
 
         <div class="demo-box">
           <p><strong>Student Demo (Roll No):</strong> <code>BCA-2026-01</code> / <code>student123</code></p>
-          <p><strong>Teacher/Admin Demo:</strong> <code>teacher@dcsa.kuk</code> / <code>teacher123</code></p>
+          <p><strong>Admin Login:</strong> <code>teacher@dcsa.kuk</code> / <code>teacher123</code></p>
           <p style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <span id="dbModeLabel">Checking database mode...</span>
             <button type="button" class="btn btn-outline btn-sm" id="cloudDbAuthBtn" hidden>☁️ Connect Supabase DB</button>
@@ -102,7 +102,7 @@
     <nav class="mode-tabs" id="workspaceTabs">
       <button type="button" class="tab-btn active" data-view-tab="mark">📸 Mark Attendance</button>
       <button type="button" class="tab-btn" data-view-tab="history">📋 My Attendance</button>
-      <button type="button" class="tab-btn" data-view-tab="teacher" id="teacherTabBtn" hidden>🛡️ Teacher Controls &amp; Photos</button>
+      <button type="button" class="tab-btn" data-view-tab="teacher" id="teacherTabBtn" hidden>🛡️ Admin Panel</button>
     </nav>
 
     <!-- View 1: Mark Attendance -->
@@ -121,7 +121,7 @@
           </div>
 
           <div class="field" id="pinFieldWrap" hidden>
-            <label for="sessionPinInput">Live Classroom PIN (from Teacher)</label>
+            <label for="sessionPinInput">Live Classroom PIN (from Admin)</label>
             <input type="text" id="sessionPinInput" maxlength="8" placeholder="Enter 4-digit PIN shown in class">
           </div>
 
