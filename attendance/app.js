@@ -1021,7 +1021,47 @@
     }, 15000);
   }
 
+  function isTeacher() {
+    return Boolean(currentUser && currentUser.role === 'teacher');
+  }
+
+  function clearTeacherState() {
+    stopTeacherAutoRefresh();
+    const teacherPanel = document.querySelector('[data-view-panel="teacher"]');
+    if (teacherPanel) teacherPanel.hidden = true;
+    const teacherTab = document.getElementById('teacherTabBtn');
+    if (teacherTab) teacherTab.hidden = true;
+    const cloudBtn = document.getElementById('cloudDbTopBtn');
+    if (cloudBtn) cloudBtn.hidden = true;
+    const gSelect = document.getElementById('geoClassSelect');
+    if (gSelect) gSelect.innerHTML = '';
+    const fSelect = document.getElementById('filterClassSelect');
+    if (fSelect) fSelect.innerHTML = '';
+    ['geoLat', 'geoLng', 'geoRadius', 'geoRoom'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const pinDisp = document.getElementById('teacherPinDisplay');
+    if (pinDisp) pinDisp.textContent = '';
+    const recGrid = document.getElementById('allRecordsGrid');
+    if (recGrid) recGrid.innerHTML = '';
+    ['tRecCount', 'tStudentCount', 'tPhotoCount'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '0';
+    });
+    const avgEl = document.getElementById('tAvgDist');
+    if (avgEl) avgEl.textContent = '—';
+    const roomLink = document.getElementById('studentRoomMapLink');
+    if (roomLink) {
+      roomLink.href = '#';
+      roomLink.hidden = true;
+    }
+  }
+
   function switchWorkspaceTab(target) {
+    if (target === 'teacher' && !isTeacher()) {
+      target = 'mark';
+    }
     document.querySelectorAll('[data-view-tab]').forEach(function (b) {
       b.classList.toggle('active', b.dataset.viewTab === target);
     });
@@ -1029,7 +1069,7 @@
       p.hidden = p.dataset.viewPanel !== target;
     });
     if (target === 'history') loadMyAttendance();
-    if (target === 'teacher') {
+    if (target === 'teacher' && isTeacher()) {
       loadAllAttendance();
       startTeacherAutoRefresh();
     } else {
@@ -1039,7 +1079,7 @@
 
   document.getElementById('logoutBtn').addEventListener('click', async function () {
     stopCamera();
-    stopTeacherAutoRefresh();
+    clearTeacherState();
     await api('/api/auth/logout', { method: 'POST' }).catch(function () {});
     currentUser = null;
     appTopbar.hidden = true;
@@ -1122,9 +1162,14 @@
     pinFieldWrap.hidden = !cls.pin_required;
     if (!cls.pin_required) sessionPinInput.value = '';
 
-    studentRoomMapLink.href =
-      'https://www.google.com/maps?q=' + cls.classroom_lat + ',' + cls.classroom_lng;
-    studentRoomMapLink.hidden = false;
+    if (isTeacher()) {
+      studentRoomMapLink.href =
+        'https://www.google.com/maps?q=' + cls.classroom_lat + ',' + cls.classroom_lng;
+      studentRoomMapLink.hidden = false;
+    } else {
+      studentRoomMapLink.href = '#';
+      studentRoomMapLink.hidden = true;
+    }
 
     if (currentGps) {
       evaluateGpsAgainstSelectedClass();
@@ -1144,13 +1189,15 @@
     if (currentGps.inside) {
       gpsBadge.textContent = 'Inside Classroom ✅';
       gpsBadge.className = 'badge badge-ok';
-      gpsDetails.textContent =
-        'Distance: ' + dist.toFixed(1) + 'm from ' + cls.room_name + ' (allowed: ' + cls.radius_meters + 'm)' + accText;
+      gpsDetails.textContent = isTeacher()
+        ? 'Distance: ' + dist.toFixed(1) + 'm from ' + cls.room_name + ' (allowed: ' + cls.radius_meters + 'm)' + accText
+        : 'Classroom location verified for ' + cls.room_name + '.' + accText;
     } else {
       gpsBadge.textContent = 'Outside Classroom ❌';
       gpsBadge.className = 'badge badge-err';
-      gpsDetails.textContent =
-        'You are ' + dist.toFixed(1) + 'm away from ' + cls.room_name + ' (allowed: ' + cls.radius_meters + 'm)' + accText;
+      gpsDetails.textContent = isTeacher()
+        ? 'You are ' + dist.toFixed(1) + 'm away from ' + cls.room_name + ' (allowed: ' + cls.radius_meters + 'm)' + accText
+        : 'You are outside ' + cls.room_name + ' (' + dist.toFixed(1) + 'm away).' + accText;
     }
     updateSubmitState();
   }
@@ -1370,13 +1417,18 @@
       };
     }
 
-    modalMapFrame.src = embedUrl;
-    modalMapLink.href = mapUrl;
-    modalMeta.innerHTML =
-      '<div><strong>Subject:</strong> ' + escapeHtml((r.course_code || '') + ' • ' + (r.class_title || '')) + '</div>' +
-      '<div><strong>Classroom:</strong> ' + escapeHtml(r.room_name || '') + ' (' + Number(r.distance_meters).toFixed(1) + 'm away)</div>' +
-      '<div><strong>GPS Coordinates:</strong> <code>' + escapeHtml(coordsText) + '</code> (Accuracy: ' + escapeHtml(accText) + ')</div>' +
-      '<div><strong>Marked At:</strong> ' + escapeHtml(r.marked_at || '') + ' • <strong>Status:</strong> ' + escapeHtml(r.status || 'Present') + '</div>';
+    modalMapFrame.src = isTeacher() ? embedUrl : 'about:blank';
+    modalMapFrame.hidden = !isTeacher();
+    modalMapLink.href = isTeacher() ? mapUrl : '#';
+    modalMapLink.hidden = !isTeacher();
+    modalMeta.innerHTML = isTeacher()
+      ? '<div><strong>Subject:</strong> ' + escapeHtml((r.course_code || '') + ' • ' + (r.class_title || '')) + '</div>' +
+        '<div><strong>Classroom:</strong> ' + escapeHtml(r.room_name || '') + ' (' + Number(r.distance_meters).toFixed(1) + 'm away)</div>' +
+        '<div><strong>GPS Coordinates:</strong> <code>' + escapeHtml(coordsText) + '</code> (Accuracy: ' + escapeHtml(accText) + ')</div>' +
+        '<div><strong>Marked At:</strong> ' + escapeHtml(r.marked_at || '') + ' • <strong>Status:</strong> ' + escapeHtml(r.status || 'Present') + '</div>'
+      : '<div><strong>Subject:</strong> ' + escapeHtml((r.course_code || '') + ' • ' + (r.class_title || '')) + '</div>' +
+        '<div><strong>Room:</strong> ' + escapeHtml(r.room_name || '') + '</div>' +
+        '<div><strong>Marked At:</strong> ' + escapeHtml(r.marked_at || '') + ' • <strong>Status:</strong> ' + escapeHtml(r.status || 'Present') + '</div>';
     photoModal.hidden = false;
   }
 
@@ -1423,24 +1475,20 @@
         '<span class="muted">🕒 ' +
         escapeHtml(r.marked_at) +
         '</span>' +
-        '<span class="muted">📍 ' +
-        escapeHtml(r.room_name) +
-        ' (' +
-        Number(r.distance_meters).toFixed(1) +
-        'm away)</span>' +
-        '<span class="gps-chip">🛰️ ' +
-        escapeHtml(coordsLabel + accLabel) +
-        '</span>' +
+        (isTeacherView
+          ? '<span class="muted">📍 ' + escapeHtml(r.room_name) + ' (' + Number(r.distance_meters).toFixed(1) + 'm away)</span>' +
+            '<span class="gps-chip">🛰️ ' + escapeHtml(coordsLabel + accLabel) + '</span>'
+          : '<span class="muted">📍 ' + escapeHtml(r.room_name) + '</span>') +
         '<div class="record-actions">' +
         '<span class="badge badge-ok">' +
         escapeHtml(r.status) +
         '</span>' +
         '<div class="btn-row">' +
-        '<button type="button" class="btn btn-outline btn-sm inspect-rec-btn">🔍 Proof</button>' +
-        '<a href="' +
-        mapUrl +
-        '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🗺️ Map</a>' +
-        (isTeacherView ? '<button type="button" class="btn btn-outline btn-sm del-rec-btn">🗑️</button>' : '') +
+        (isTeacherView
+          ? '<button type="button" class="btn btn-outline btn-sm inspect-rec-btn">🔍 Proof</button>' +
+            '<a href="' + mapUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🗺️ Map</a>' +
+            '<button type="button" class="btn btn-outline btn-sm del-rec-btn">🗑️</button>'
+          : '') +
         '</div>' +
         '</div>' +
         '</div>';
@@ -1533,6 +1581,7 @@
   const teacherPinDisplay = document.getElementById('teacherPinDisplay');
 
   function populateGeoFields() {
+    if (!isTeacher()) return;
     const id = Number(geoClassSelect.value);
     const cls = classesList.find(function (c) {
       return c.id === id;
@@ -1553,6 +1602,7 @@
   geoClassSelect.addEventListener('change', populateGeoFields);
 
   async function updateClassSession(active, generatePin) {
+    if (!isTeacher()) return;
     hideAlert(teacherMsg);
     const id = Number(geoClassSelect.value);
     if (!id) return;
@@ -1588,6 +1638,7 @@
   });
 
   document.getElementById('deleteClassBtn').addEventListener('click', async function () {
+    if (!isTeacher()) return;
     hideAlert(teacherMsg);
     const id = Number(geoClassSelect.value);
     if (!id) return;
@@ -1601,6 +1652,7 @@
   });
 
   document.getElementById('fillMyGpsBtn').addEventListener('click', async function () {
+    if (!isTeacher()) return;
     hideAlert(teacherMsg);
     try {
       const pos = await getBrowserGps();
@@ -1613,6 +1665,7 @@
   });
 
   document.getElementById('setAllHereBtn').addEventListener('click', async function () {
+    if (!isTeacher()) return;
     hideAlert(teacherMsg);
     try {
       const pos = await getBrowserGps();
@@ -1631,6 +1684,7 @@
 
   document.getElementById('updateGeoForm').addEventListener('submit', async function (e) {
     e.preventDefault();
+    if (!isTeacher()) return;
     hideAlert(teacherMsg);
     const id = Number(geoClassSelect.value);
     try {
@@ -1654,6 +1708,7 @@
 
   document.getElementById('addClassForm').addEventListener('submit', async function (e) {
     e.preventDefault();
+    if (!isTeacher()) return;
     hideAlert(teacherMsg);
     try {
       await api('/api/classes', {
@@ -1780,8 +1835,10 @@
     const prevSelected = classSelect.value;
     const prevGeo = geoClassSelect.value;
     classSelect.innerHTML = '';
-    geoClassSelect.innerHTML = '';
-    filterClassSelect.innerHTML = '<option value="">All Classes</option>';
+    if (isTeacher()) {
+      geoClassSelect.innerHTML = '';
+      filterClassSelect.innerHTML = '<option value="">All Classes</option>';
+    }
 
     classesList.forEach(function (c) {
       const opt = document.createElement('option');
@@ -1796,20 +1853,24 @@
         (!c.active ? ' 🔒' : c.marked_today ? ' ✅' : '');
       classSelect.appendChild(opt);
 
-      const gOpt = document.createElement('option');
-      gOpt.value = c.id;
-      gOpt.textContent = c.course_code + ' • ' + c.title;
-      geoClassSelect.appendChild(gOpt);
+      if (isTeacher()) {
+        const gOpt = document.createElement('option');
+        gOpt.value = c.id;
+        gOpt.textContent = c.course_code + ' • ' + c.title;
+        geoClassSelect.appendChild(gOpt);
 
-      const fOpt = document.createElement('option');
-      fOpt.value = c.id;
-      fOpt.textContent = c.course_code + ' • ' + c.title;
-      filterClassSelect.appendChild(fOpt);
+        const fOpt = document.createElement('option');
+        fOpt.value = c.id;
+        fOpt.textContent = c.course_code + ' • ' + c.title;
+        filterClassSelect.appendChild(fOpt);
+      }
     });
 
     if (prevSelected) classSelect.value = prevSelected;
-    if (prevGeo) geoClassSelect.value = prevGeo;
-    populateGeoFields();
+    if (isTeacher()) {
+      if (prevGeo) geoClassSelect.value = prevGeo;
+      populateGeoFields();
+    }
     updateClassDetailsUI();
   }
 
@@ -1827,10 +1888,15 @@
       ') • ' +
       (user.role === 'teacher' ? 'Teacher/Admin' : 'Student') +
       modeTag;
-    document.getElementById('teacherTabBtn').hidden = user.role !== 'teacher';
+    const teacherAllowed = isTeacher();
+    document.getElementById('teacherTabBtn').hidden = !teacherAllowed;
+    document.getElementById('cloudDbTopBtn').hidden = !teacherAllowed;
+    if (!teacherAllowed) {
+      clearTeacherState();
+    }
     await loadClasses();
     await loadMyAttendance();
-    if (user.role === 'teacher') {
+    if (teacherAllowed) {
       switchWorkspaceTab('teacher');
     } else {
       switchWorkspaceTab('mark');
@@ -1845,16 +1911,21 @@
 
   function updateDbModeBadge() {
     if (!dbModeLabel) return;
+    const authCloudBtn = document.getElementById('cloudDbAuthBtn');
     if (backendMode === 'sqlite') {
       dbModeLabel.textContent = 'DB: Python SQLite (localhost)';
+      if (authCloudBtn) authCloudBtn.hidden = true;
     } else if (backendMode === 'supabase') {
       dbModeLabel.textContent = 'DB: Supabase Cloud ✅';
+      if (authCloudBtn) authCloudBtn.hidden = true;
     } else {
       dbModeLabel.textContent = 'DB: Browser Storage (local)';
+      if (authCloudBtn) authCloudBtn.hidden = false;
     }
   }
 
   function openCloudModal() {
+    if (currentUser && !isTeacher()) return;
     hideAlert(cloudMsg);
     const cfg = getCloudConfig();
     document.getElementById('sbUrlInput').value = (cfg && cfg.supabaseUrl) || '';
@@ -1873,6 +1944,7 @@
 
   cloudDbForm.addEventListener('submit', async function (e) {
     e.preventDefault();
+    if (currentUser && !isTeacher()) return;
     hideAlert(cloudMsg);
     const url = document.getElementById('sbUrlInput').value.trim().replace(/\/+$/, '');
     const key = document.getElementById('sbKeyInput').value.trim();
@@ -1894,6 +1966,7 @@
   });
 
   document.getElementById('disconnectCloudBtn').addEventListener('click', function () {
+    if (currentUser && !isTeacher()) return;
     localStorage.removeItem(CLOUD_CFG_KEY);
     localStorage.removeItem(CLOUD_SESS_KEY);
     showAlert(cloudMsg, 'Disconnected Supabase Cloud DB. Reloading...', 'ok');
