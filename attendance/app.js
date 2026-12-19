@@ -1768,10 +1768,12 @@
       await loadClasses();
       if (!active) {
         const clsSlug = cls && cls.course_code ? cls.course_code.replace(/[^A-Za-z0-9_-]+/g, '_') : 'class_' + id;
-        const count = await downloadAttendanceExcel(id, todayStr(), '', clsSlug + '_attendance_' + todayStr());
+        const bundle = await buildAttendanceExcelBundle(id, todayStr(), '', clsSlug + '_attendance_' + todayStr(), cls);
+        triggerBlobDownload(bundle.blob, bundle.fileName);
+        await sendBundleToWhatsApp(bundle, false);
         showAlert(
           teacherMsg,
-          'Class closed! Excel attendance sheet downloaded (' + count + ' student' + (count === 1 ? '' : 's') + ' present).',
+          'Class closed! Excel downloaded (' + bundle.records.length + ' student' + (bundle.records.length === 1 ? '' : 's') + ' present) & WhatsApp opened for +91 9485676566. Attach ' + bundle.fileName + ' if on desktop.',
           'ok'
         );
       } else {
@@ -2114,8 +2116,22 @@
     return buildStoredZip(files);
   }
 
-  async function downloadAttendanceExcel(classId, dateFilter, searchFilter, filePrefix) {
-    if (!isTeacher()) return 0;
+  const ADMIN_WHATSAPP = '919485676566';
+
+  function triggerBlobDownload(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 1000);
+  }
+
+  async function buildAttendanceExcelBundle(classId, dateFilter, searchFilter, filePrefix, clsMeta) {
     const params = new URLSearchParams();
     if (classId) params.set('class_id', classId);
     if (dateFilter) params.set('date', dateFilter);
@@ -2154,19 +2170,90 @@
       ];
     });
 
+    const fileName = (filePrefix || 'attendance_' + todayStr()) + '.xlsx';
     const blob = buildXlsxBlob('Attendance', headers, rows, colWidths);
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = (filePrefix || 'attendance_' + todayStr()) + '.xlsx';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () {
-      URL.revokeObjectURL(url);
-    }, 1000);
-    return records.length;
+
+    const classLabel = clsMeta
+      ? clsMeta.course_code + ' - ' + clsMeta.title
+      : records[0]
+        ? records[0].course_code + ' - ' + records[0].class_title
+        : 'All Classes';
+    const dateLabel = dateFilter || todayStr();
+    const lines = [
+      '*Attendance Report*',
+      'Class: ' + classLabel,
+      'Date: ' + dateLabel,
+      'Total Present: ' + records.length,
+      ''
+    ];
+    if (records.length === 0) {
+      lines.push('No students marked present.');
+    } else {
+      records.forEach(function (r, idx) {
+        lines.push((idx + 1) + '. ' + (r.roll_no || '-') + ' - ' + (r.student_name || 'Student'));
+      });
+    }
+    lines.push('');
+    lines.push('Excel file: ' + fileName + ' (attach downloaded .xlsx)');
+    const summaryText = lines.join('\n');
+    const waUrl = 'https://wa.me/' + ADMIN_WHATSAPP + '?text=' + encodeURIComponent(summaryText);
+
+    return { blob: blob, fileName: fileName, records: records, summaryText: summaryText, waUrl: waUrl };
   }
+
+  async function sendBundleToWhatsApp(bundle, preferNativeFileShare) {
+    if (preferNativeFileShare && navigator.share && typeof File !== 'undefined') {
+      try {
+        const xlsxFile = new File([bundle.blob], bundle.fileName, {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+        if (!navigator.canShare || navigator.canShare({ files: [xlsxFile] })) {
+          await navigator.share({
+            title: bundle.fileName,
+            text: bundle.summaryText,
+            files: [xlsxFile]
+          });
+          return 'shared';
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return 'cancelled';
+      }
+    }
+    window.open(bundle.waUrl, '_blank', 'noopener,noreferrer');
+    return 'whatsapp_link';
+  }
+
+  async function downloadAttendanceExcel(classId, dateFilter, searchFilter, filePrefix) {
+    if (!isTeacher()) return 0;
+    const cls = classId ? classesList.find(function (c) { return String(c.id) === String(classId); }) : null;
+    const bundle = await buildAttendanceExcelBundle(classId, dateFilter, searchFilter, filePrefix, cls);
+    triggerBlobDownload(bundle.blob, bundle.fileName);
+    return bundle.records.length;
+  }
+
+  document.getElementById('sendWhatsAppBtn').addEventListener('click', async function () {
+    if (!isTeacher()) return;
+    try {
+      const clsId = filterClassSelect.value || '';
+      const dateVal = filterDateInput.value || todayStr();
+      const searchVal = filterSearchInput.value.trim();
+      const cls = clsId ? classesList.find(function (c) { return String(c.id) === String(clsId); }) : null;
+      const prefix = (cls && cls.course_code ? cls.course_code.replace(/[^A-Za-z0-9_-]+/g, '_') + '_' : '') +
+        'attendance_' + dateVal;
+      const bundle = await buildAttendanceExcelBundle(clsId, dateVal, searchVal, prefix, cls);
+      triggerBlobDownload(bundle.blob, bundle.fileName);
+      const mode = await sendBundleToWhatsApp(bundle, true);
+      showAlert(
+        teacherMsg,
+        mode === 'shared'
+          ? 'Excel file shared via device share sheet!'
+          : 'Excel downloaded & WhatsApp opened for +91 9485676566. Attach ' + bundle.fileName + ' if needed.',
+        'ok'
+      );
+    } catch (err) {
+      showAlert(teacherMsg, err.message, 'err');
+    }
+  });
 
   document.getElementById('exportExcelBtn').addEventListener('click', async function () {
     if (!isTeacher()) return;
