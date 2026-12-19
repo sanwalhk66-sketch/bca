@@ -170,11 +170,11 @@
     let classes = readJson(L_CLASSES, null);
     if (!classes || classes.length === 0) {
       classes = [
-        { id: 1, course_code: 'B25-CIL-101', title: 'Computer Fundamentals & Python', teacher_name: 'Prof. DCSA', room_name: 'DCSA Room 101', classroom_lat: 29.9594375, classroom_lng: 76.8174375, radius_meters: 50, active: 1, session_pin: '' },
-        { id: 2, course_code: 'B25-CIL-102', title: 'Introduction to Web Technologies', teacher_name: 'Prof. DCSA', room_name: 'DCSA Lab 1', classroom_lat: 29.9594375, classroom_lng: 76.8174375, radius_meters: 50, active: 1, session_pin: '' },
-        { id: 3, course_code: 'B25-CIL-102', title: 'Linux and Shell Programming', teacher_name: 'Prof. DCSA', room_name: 'DCSA Lab 2', classroom_lat: 29.9594375, classroom_lng: 76.8174375, radius_meters: 50, active: 1, session_pin: '' },
-        { id: 4, course_code: 'B25-CIL-102', title: 'Introduction to Data Science', teacher_name: 'Prof. DCSA', room_name: 'DCSA Room 102', classroom_lat: 29.9594375, classroom_lng: 76.8174375, radius_meters: 50, active: 1, session_pin: '' },
-        { id: 5, course_code: 'MDC1', title: 'Introduction to Statistics', teacher_name: 'Prof. DCSA', room_name: 'DCSA Room 103', classroom_lat: 29.9594375, classroom_lng: 76.8174375, radius_meters: 50, active: 1, session_pin: '' }
+        { id: 1, course_code: 'B25-CIL-101', title: 'Computer Fundamentals & Python', teacher_id: 1, teacher_name: 'Prof. DCSA', room_name: 'DCSA Room 101', classroom_lat: 29.9594375, classroom_lng: 76.8174375, radius_meters: 50, active: 1, session_pin: '' },
+        { id: 2, course_code: 'B25-CIL-102', title: 'Introduction to Web Technologies', teacher_id: 1, teacher_name: 'Prof. DCSA', room_name: 'DCSA Lab 1', classroom_lat: 29.9594375, classroom_lng: 76.8174375, radius_meters: 50, active: 1, session_pin: '' },
+        { id: 3, course_code: 'B25-CIL-102', title: 'Linux and Shell Programming', teacher_id: 1, teacher_name: 'Prof. DCSA', room_name: 'DCSA Lab 2', classroom_lat: 29.9594375, classroom_lng: 76.8174375, radius_meters: 50, active: 1, session_pin: '' },
+        { id: 4, course_code: 'B25-CIL-102', title: 'Introduction to Data Science', teacher_id: 1, teacher_name: 'Prof. DCSA', room_name: 'DCSA Room 102', classroom_lat: 29.9594375, classroom_lng: 76.8174375, radius_meters: 50, active: 1, session_pin: '' },
+        { id: 5, course_code: 'MDC1', title: 'Introduction to Statistics', teacher_id: 1, teacher_name: 'Prof. DCSA', room_name: 'DCSA Room 103', classroom_lat: 29.9594375, classroom_lng: 76.8174375, radius_meters: 50, active: 1, session_pin: '' }
       ];
       writeJson(L_CLASSES, classes);
     }
@@ -267,7 +267,10 @@
     if (cleanPath === '/api/classes' && method === 'GET') {
       const classes = readJson(L_CLASSES, []);
       const records = readJson(L_RECORDS, []);
-      const out = classes.map(function (c) {
+      const visibleClasses = user.role === 'teacher'
+        ? classes.filter(function (c) { return (c.teacher_id || 1) === user.id; })
+        : classes;
+      const out = visibleClasses.map(function (c) {
         const copy = Object.assign({}, c);
         copy.pin_required = Boolean(c.session_pin);
         if (user.role !== 'teacher') delete copy.session_pin;
@@ -288,6 +291,7 @@
         id: nextId,
         course_code: body.course_code,
         title: body.title,
+        teacher_id: user.id,
         teacher_name: user.name,
         room_name: body.room_name || 'Classroom',
         classroom_lat: Number(body.classroom_lat),
@@ -303,6 +307,7 @@
     if (cleanPath === '/api/classes/set-all-location' && method === 'PUT') {
       if (user.role !== 'teacher') throw new Error('Teacher access required.');
       const classes = readJson(L_CLASSES, []).map(function (c) {
+        if ((c.teacher_id || 1) !== user.id) return c;
         return Object.assign({}, c, {
           classroom_lat: Number(body.classroom_lat),
           classroom_lng: Number(body.classroom_lng),
@@ -317,7 +322,11 @@
     if (locMatch && method === 'PUT') {
       if (user.role !== 'teacher') throw new Error('Teacher access required.');
       const cid = Number(locMatch[1]);
-      const classes = readJson(L_CLASSES, []).map(function (c) {
+      const allCls = readJson(L_CLASSES, []);
+      const targetCls = allCls.find(function (c) { return c.id === cid; });
+      if (!targetCls) throw new Error('Class not found.');
+      if ((targetCls.teacher_id || 1) !== user.id) throw new Error('You can only change the location of your own assigned subject.');
+      const classes = allCls.map(function (c) {
         if (c.id !== cid) return c;
         return Object.assign({}, c, {
           classroom_lat: Number(body.classroom_lat),
@@ -335,9 +344,13 @@
     if (sessMatch && method === 'POST') {
       if (user.role !== 'teacher') throw new Error('Teacher access required.');
       const cid = Number(sessMatch[1]);
+      const allCls = readJson(L_CLASSES, []);
+      const targetCls = allCls.find(function (c) { return c.id === cid; });
+      if (!targetCls) throw new Error('Class not found.');
+      if ((targetCls.teacher_id || 1) !== user.id) throw new Error('You can only manage your own assigned subject.');
       const active = body.active ? 1 : 0;
       const pin = body.generate_pin ? String(Math.floor(1000 + Math.random() * 9000)) : (body.session_pin || '');
-      const classes = readJson(L_CLASSES, []).map(function (c) {
+      const classes = allCls.map(function (c) {
         return c.id === cid ? Object.assign({}, c, { active: active, session_pin: pin }) : c;
       });
       writeJson(L_CLASSES, classes);
@@ -355,7 +368,11 @@
     if (delClsMatch && method === 'DELETE') {
       if (user.role !== 'teacher') throw new Error('Teacher access required.');
       const cid = Number(delClsMatch[1]);
-      writeJson(L_CLASSES, readJson(L_CLASSES, []).filter(function (c) { return c.id !== cid; }));
+      const allCls = readJson(L_CLASSES, []);
+      const targetCls = allCls.find(function (c) { return c.id === cid; });
+      if (!targetCls) throw new Error('Class not found.');
+      if ((targetCls.teacher_id || 1) !== user.id) throw new Error('You can only delete your own assigned subject.');
+      writeJson(L_CLASSES, allCls.filter(function (c) { return c.id !== cid; }));
       return { ok: true };
     }
 
@@ -466,9 +483,11 @@
       const q = (urlObj.searchParams.get('search') || '').trim().toLowerCase();
       const users = readJson(L_USERS, []);
       const classes = readJson(L_CLASSES, []);
+      const myClassIds = new Set(classes.filter(function (c) { return (c.teacher_id || 1) === user.id; }).map(function (c) { return c.id; }));
       const records = readJson(L_RECORDS, [])
         .slice()
         .reverse()
+        .filter(function (r) { return myClassIds.has(r.class_id); })
         .map(function (r) {
           const u = users.find(function (x) { return x.id === r.user_id; }) || {};
           const c = classes.find(function (x) { return x.id === r.class_id; }) || {};
@@ -495,8 +514,13 @@
       if (user.role !== 'teacher') throw new Error('Teacher access required.');
       const rid = Number(delRecMatch[1]);
       const records = readJson(L_RECORDS, []);
+      const classes = readJson(L_CLASSES, []);
       const target = records.find(function (r) { return r.id === rid; });
-      if (target) await deletePhotoLocal(target.photo_filename);
+      if (target) {
+        const cls = classes.find(function (c) { return c.id === target.class_id; });
+        if (cls && (cls.teacher_id || 1) !== user.id) throw new Error('You can only delete attendance for your own assigned subject.');
+        await deletePhotoLocal(target.photo_filename);
+      }
       writeJson(L_RECORDS, records.filter(function (r) { return r.id !== rid; }));
       return { ok: true };
     }
@@ -664,8 +688,11 @@
     if (!user) throw new Error('Authentication required.');
 
     if (cleanPath === '/api/classes' && method === 'GET') {
+      const clsUrl = user.role === 'teacher'
+        ? '/rest/v1/att_classes?teacher_id=eq.' + user.id + '&order=id.asc'
+        : '/rest/v1/att_classes?order=id.asc';
       const [classes, myToday] = await Promise.all([
-        sbFetch('/rest/v1/att_classes?order=id.asc'),
+        sbFetch(clsUrl),
         sbFetch('/rest/v1/att_records?user_id=eq.' + user.id + '&date_str=eq.' + encodeURIComponent(today) + '&select=class_id,marked_at,distance_meters,photo_url')
       ]);
       const out = (classes || []).map(function (c) {
@@ -686,6 +713,7 @@
         body: JSON.stringify({
           course_code: body.course_code,
           title: body.title,
+          teacher_id: user.id,
           teacher_name: user.name,
           room_name: body.room_name || 'Classroom',
           classroom_lat: Number(body.classroom_lat),
@@ -700,7 +728,7 @@
 
     if (cleanPath === '/api/classes/set-all-location' && method === 'PUT') {
       if (user.role !== 'teacher') throw new Error('Teacher access required.');
-      await sbFetch('/rest/v1/att_classes?id=gt.0', {
+      await sbFetch('/rest/v1/att_classes?teacher_id=eq.' + user.id, {
         method: 'PATCH',
         body: JSON.stringify({
           classroom_lat: Number(body.classroom_lat),
@@ -714,7 +742,10 @@
     const locMatch = cleanPath.match(/^\/api\/classes\/(\d+)\/location$/);
     if (locMatch && method === 'PUT') {
       if (user.role !== 'teacher') throw new Error('Teacher access required.');
-      await sbFetch('/rest/v1/att_classes?id=eq.' + locMatch[1], {
+      const ownRows = await sbFetch('/rest/v1/att_classes?id=eq.' + locMatch[1] + '&select=id,teacher_id');
+      if (!ownRows || !ownRows[0]) throw new Error('Class not found.');
+      if (Number(ownRows[0].teacher_id) !== Number(user.id)) throw new Error('You can only change the location of your own assigned subject.');
+      await sbFetch('/rest/v1/att_classes?id=eq.' + locMatch[1] + '&teacher_id=eq.' + user.id, {
         method: 'PATCH',
         body: JSON.stringify({
           classroom_lat: Number(body.classroom_lat),
@@ -731,9 +762,12 @@
     if (sessMatch && method === 'POST') {
       if (user.role !== 'teacher') throw new Error('Teacher access required.');
       const cid = Number(sessMatch[1]);
+      const ownRows = await sbFetch('/rest/v1/att_classes?id=eq.' + cid + '&select=id,teacher_id');
+      if (!ownRows || !ownRows[0]) throw new Error('Class not found.');
+      if (Number(ownRows[0].teacher_id) !== Number(user.id)) throw new Error('You can only manage your own assigned subject.');
       const active = Boolean(body.active);
       const pin = body.generate_pin ? String(Math.floor(1000 + Math.random() * 9000)) : (body.session_pin || '');
-      await sbFetch('/rest/v1/att_classes?id=eq.' + cid, {
+      await sbFetch('/rest/v1/att_classes?id=eq.' + cid + '&teacher_id=eq.' + user.id, {
         method: 'PATCH',
         body: JSON.stringify({ active: active, session_pin: pin })
       });
@@ -750,7 +784,10 @@
     const delClsMatch = cleanPath.match(/^\/api\/classes\/(\d+)$/);
     if (delClsMatch && method === 'DELETE') {
       if (user.role !== 'teacher') throw new Error('Teacher access required.');
-      await sbFetch('/rest/v1/att_classes?id=eq.' + delClsMatch[1], { method: 'DELETE' });
+      const ownRows = await sbFetch('/rest/v1/att_classes?id=eq.' + delClsMatch[1] + '&select=id,teacher_id');
+      if (!ownRows || !ownRows[0]) throw new Error('Class not found.');
+      if (Number(ownRows[0].teacher_id) !== Number(user.id)) throw new Error('You can only delete your own assigned subject.');
+      await sbFetch('/rest/v1/att_classes?id=eq.' + delClsMatch[1] + '&teacher_id=eq.' + user.id, { method: 'DELETE' });
       return { ok: true };
     }
 
@@ -842,10 +879,12 @@
       const [records, users, classes] = await Promise.all([
         sbFetch(recUrl),
         sbFetch('/rest/v1/att_users?select=id,name,roll_no,email'),
-        sbFetch('/rest/v1/att_classes?select=id,course_code,title,room_name,classroom_lat,classroom_lng')
+        sbFetch('/rest/v1/att_classes?teacher_id=eq.' + user.id + '&select=id,course_code,title,room_name,classroom_lat,classroom_lng,teacher_id')
       ]);
+      const myClassIds = new Set((classes || []).map(function (c) { return c.id; }));
 
       const out = (records || [])
+        .filter(function (r) { return myClassIds.has(r.class_id); })
         .map(function (r) {
           const u = (users || []).find(function (x) { return x.id === r.user_id; }) || {};
           const c = (classes || []).find(function (x) { return x.id === r.class_id; }) || {};
@@ -868,7 +907,14 @@
     const delRecMatch = cleanPath.match(/^\/api\/attendance\/(\d+)$/);
     if (delRecMatch && method === 'DELETE') {
       if (user.role !== 'teacher') throw new Error('Teacher access required.');
-      await sbFetch('/rest/v1/att_records?id=eq.' + delRecMatch[1], { method: 'DELETE' });
+      const recRows = await sbFetch('/rest/v1/att_records?id=eq.' + delRecMatch[1] + '&select=id,class_id');
+      if (recRows && recRows[0]) {
+        const clsRows = await sbFetch('/rest/v1/att_classes?id=eq.' + recRows[0].class_id + '&select=id,teacher_id');
+        if (!clsRows || !clsRows[0] || Number(clsRows[0].teacher_id) !== Number(user.id)) {
+          throw new Error('You can only delete attendance for your own assigned subject.');
+        }
+        await sbFetch('/rest/v1/att_records?id=eq.' + delRecMatch[1], { method: 'DELETE' });
+      }
       return { ok: true };
     }
 
