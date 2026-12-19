@@ -243,7 +243,25 @@
     }
 
     if (cleanPath === '/api/auth/logout' && method === 'POST') {
+      const u = getLocalSessionUser();
+      if (u) {
+        const users = readJson(L_USERS, []).map(function (x) {
+          return x.id === u.id ? Object.assign({}, x, { last_seen_at: null }) : x;
+        });
+        writeJson(L_USERS, users);
+      }
       localStorage.removeItem(L_SESSION);
+      return { ok: true };
+    }
+
+    if (cleanPath === '/api/auth/heartbeat' && method === 'POST') {
+      const u = getLocalSessionUser();
+      if (!u) throw new Error('Authentication required.');
+      const nowIso = new Date().toISOString();
+      const users = readJson(L_USERS, []).map(function (x) {
+        return x.id === u.id ? Object.assign({}, x, { last_seen_at: nowIso }) : x;
+      });
+      writeJson(L_USERS, users);
       return { ok: true };
     }
 
@@ -474,6 +492,18 @@
       };
     }
 
+    if (cleanPath === '/api/admin/online-students') {
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
+      const cutoffMs = Date.now() - 90 * 1000;
+      const allStudents = readJson(L_USERS, []).filter(function (u) { return u.role === 'student'; });
+      const online = allStudents.filter(function (u) {
+        return u.last_seen_at && new Date(u.last_seen_at).getTime() >= cutoffMs;
+      }).map(function (u) {
+        return { id: u.id, name: u.name, roll_no: u.roll_no, email: u.email, last_seen_at: u.last_seen_at };
+      });
+      return { online_count: online.length, total_students: allStudents.length, window_seconds: 90, students: online };
+    }
+
     if (cleanPath === '/api/attendance/all') {
       if (user.role !== 'teacher') throw new Error('Admin access required.');
       const cid = urlObj.searchParams.get('class_id');
@@ -661,7 +691,24 @@
     }
 
     if (cleanPath === '/api/auth/logout' && method === 'POST') {
+      const u = getCloudSessionUser();
+      if (u) {
+        await sbFetch('/rest/v1/att_users?id=eq.' + u.id, {
+          method: 'PATCH',
+          body: JSON.stringify({ last_seen_at: null })
+        }).catch(function () {});
+      }
       localStorage.removeItem(CLOUD_SESS_KEY);
+      return { ok: true };
+    }
+
+    if (cleanPath === '/api/auth/heartbeat' && method === 'POST') {
+      const u = getCloudSessionUser();
+      if (!u) throw new Error('Authentication required.');
+      await sbFetch('/rest/v1/att_users?id=eq.' + u.id, {
+        method: 'PATCH',
+        body: JSON.stringify({ last_seen_at: new Date().toISOString() })
+      });
       return { ok: true };
     }
 
@@ -861,6 +908,17 @@
       };
     }
 
+    if (cleanPath === '/api/admin/online-students') {
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
+      const cutoffIso = new Date(Date.now() - 90 * 1000).toISOString();
+      const rows = await sbFetch('/rest/v1/att_users?role=eq.student&select=id,name,roll_no,email,last_seen_at&order=last_seen_at.desc.nullslast');
+      const allStudents = Array.isArray(rows) ? rows : [];
+      const online = allStudents.filter(function (u) {
+        return u.last_seen_at && u.last_seen_at >= cutoffIso;
+      });
+      return { online_count: online.length, total_students: allStudents.length, window_seconds: 90, students: online };
+    }
+
     if (cleanPath === '/api/attendance/all') {
       if (user.role !== 'teacher') throw new Error('Admin access required.');
       const cid = urlObj.searchParams.get('class_id');
@@ -1050,6 +1108,30 @@
   });
 
   let teacherRefreshTimer = null;
+  let studentHeartbeatTimer = null;
+
+  function stopStudentHeartbeat() {
+    if (studentHeartbeatTimer) {
+      clearInterval(studentHeartbeatTimer);
+      studentHeartbeatTimer = null;
+    }
+  }
+
+  function sendHeartbeat() {
+    if (!currentUser) return;
+    api('/api/auth/heartbeat', { method: 'POST' }).catch(function () {});
+  }
+
+  function startStudentHeartbeat() {
+    stopStudentHeartbeat();
+    if (!currentUser || currentUser.role !== 'student') return;
+    sendHeartbeat();
+    studentHeartbeatTimer = setInterval(function () {
+      if (currentUser && currentUser.role === 'student' && !document.hidden) {
+        sendHeartbeat();
+      }
+    }, 20000);
+  }
 
   function stopTeacherAutoRefresh() {
     if (teacherRefreshTimer) {
@@ -1075,6 +1157,12 @@
 
   function clearTeacherState() {
     stopTeacherAutoRefresh();
+    const onlineEl = document.getElementById('tOnlineCount');
+    if (onlineEl) onlineEl.textContent = '0 / 0';
+    const onlinePanel = document.getElementById('onlineStudentsPanel');
+    if (onlinePanel) onlinePanel.hidden = true;
+    const onlineList = document.getElementById('onlineStudentsList');
+    if (onlineList) onlineList.innerHTML = '';
     const teacherPanel = document.querySelector('[data-view-panel="teacher"]');
     if (teacherPanel) teacherPanel.hidden = true;
     const teacherTab = document.getElementById('teacherTabBtn');
@@ -1128,6 +1216,7 @@
 
   document.getElementById('logoutBtn').addEventListener('click', async function () {
     stopCamera();
+    stopStudentHeartbeat();
     clearTeacherState();
     await api('/api/auth/logout', { method: 'POST' }).catch(function () {});
     currentUser = null;
@@ -1313,6 +1402,7 @@
   // Automatically refresh classroom location when student returns to this tab
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && currentUser) {
+      if (currentUser.role === 'student') sendHeartbeat();
       loadClasses().catch(function () {});
     }
   });
@@ -2134,8 +2224,40 @@
     URL.revokeObjectURL(url);
   });
 
+  async function loadOnlineStudents() {
+    if (!isTeacher()) return;
+    try {
+      const res = await api('/api/admin/online-students');
+      const countEl = document.getElementById('tOnlineCount');
+      const listEl = document.getElementById('onlineStudentsList');
+      if (countEl) {
+        countEl.textContent = (res.online_count || 0) + ' / ' + (res.total_students || 0);
+      }
+      if (listEl) {
+        const list = res.students || [];
+        if (list.length === 0) {
+          listEl.innerHTML = '<span class="muted">No students online right now.</span>';
+        } else {
+          listEl.innerHTML = list.map(function (s) {
+            return '<span class="online-chip">🟢 ' + escapeHtml(s.name) + ' (' + escapeHtml(s.roll_no) + ')</span>';
+          }).join('');
+        }
+      }
+    } catch (e) {}
+  }
+
+  const onlineStudentsCard = document.getElementById('onlineStudentsCard');
+  if (onlineStudentsCard) {
+    onlineStudentsCard.addEventListener('click', function () {
+      if (!isTeacher()) return;
+      const panel = document.getElementById('onlineStudentsPanel');
+      if (panel) panel.hidden = !panel.hidden;
+    });
+  }
+
   async function loadAllAttendance() {
     if (!currentUser || currentUser.role !== 'teacher') return;
+    loadOnlineStudents();
     const params = new URLSearchParams();
     if (filterClassSelect.value) params.set('class_id', filterClassSelect.value);
     if (filterDateInput.value) params.set('date', filterDateInput.value);
@@ -2260,8 +2382,10 @@
     await loadClasses();
     await loadMyAttendance();
     if (teacherAllowed) {
+      stopStudentHeartbeat();
       switchWorkspaceTab('teacher');
     } else {
+      startStudentHeartbeat();
       switchWorkspaceTab('mark');
     }
   }

@@ -550,3 +550,36 @@ select:focus {
   gap: 6px;
   margin-top: 6px;
 }
+
+.stat-box-online {
+  border-color: rgba(22, 163, 74, 0.45);
+  cursor: pointer;
+}
+
+.online-panel {
+  background: var(--subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.online-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.online-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(22, 163, 74, 0.14);
+  color: var(--ok);
+  font-size: 0.82rem;
+  font-weight: 600;
+}

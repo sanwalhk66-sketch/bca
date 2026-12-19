@@ -13,8 +13,13 @@ CREATE TABLE IF NOT EXISTS public.att_users (
   email TEXT NOT NULL UNIQUE,
   role TEXT NOT NULL CHECK (role IN ('student', 'teacher')),
   password_hash TEXT NOT NULL,
+  last_seen_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS idx_att_users_last_seen
+  ON public.att_users (last_seen_at DESC)
+  WHERE role = 'student';
 
 -- 2. Classes & Classroom GPS Geofence
 CREATE TABLE IF NOT EXISTS public.att_classes (

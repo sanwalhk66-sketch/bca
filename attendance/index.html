@@ -324,6 +324,10 @@
           </div>
         </div>
         <div class="stats-strip" id="teacherStatsStrip">
+          <div class="stat-box stat-box-online" id="onlineStudentsCard" title="Click to show/hide online students">
+            <span class="muted">🟢 Students Online</span>
+            <strong id="tOnlineCount">0 / 0</strong>
+          </div>
           <div class="stat-box">
             <span class="muted">Records Shown</span>
             <strong id="tRecCount">0</strong>
@@ -340,6 +344,10 @@
             <span class="muted">Avg Distance</span>
             <strong id="tAvgDist">—</strong>
           </div>
+        </div>
+        <div id="onlineStudentsPanel" class="online-panel" hidden>
+          <span class="muted" style="font-size:0.8rem;">Currently online (active in last 90 seconds):</span>
+          <div id="onlineStudentsList" class="online-list"></div>
         </div>
         <div id="allRecordsGrid" class="records-grid"></div>
       </article>
