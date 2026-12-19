@@ -72,7 +72,7 @@ CREATE INDEX IF NOT EXISTS idx_att_records_class_id ON public.att_records (class
 
 INSERT INTO public.att_users (name, roll_no, email, role, password_hash)
 VALUES
-  ('DCSA Faculty Admin', 'EMP-DCSA-01', 'teacher@dcsa.kuk', 'teacher', encode(digest('att-gh:teacher123', 'sha256'), 'hex')),
+  ('DCSA Faculty Admin', '22', 'teacher@dcsa.kuk', 'teacher', encode(digest('att-gh:teacher123', 'sha256'), 'hex')),
   ('Aarav Sharma', 'BCA-2026-01', 'student@dcsa.kuk', 'student', encode(digest('att-gh:student123', 'sha256'), 'hex'))
 ON CONFLICT (email) DO NOTHING;
 
