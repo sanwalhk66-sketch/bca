@@ -2420,7 +2420,8 @@
     cloudDbModal.hidden = false;
   }
 
-  document.getElementById('cloudDbAuthBtn').addEventListener('click', openCloudModal);
+  const authCloudBtnEl = document.getElementById('cloudDbAuthBtn');
+  if (authCloudBtnEl) authCloudBtnEl.addEventListener('click', openCloudModal);
   document.getElementById('cloudDbTopBtn').addEventListener('click', openCloudModal);
   document.getElementById('closeCloudModalBtn').addEventListener('click', function () {
     cloudDbModal.hidden = true;
