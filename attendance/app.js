@@ -1620,21 +1620,32 @@
     const id = Number(geoClassSelect.value);
     if (!id) return;
     try {
+      const cls = classesList.find(function (c) {
+        return c.id === id;
+      });
       const res = await api('/api/classes/' + id + '/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ active: active, generate_pin: generatePin, session_pin: '' })
       });
       await loadClasses();
-      showAlert(
-        teacherMsg,
-        active
-          ? res.session_pin
+      if (!active) {
+        const clsSlug = cls && cls.course_code ? cls.course_code.replace(/[^A-Za-z0-9_-]+/g, '_') : 'class_' + id;
+        const count = await downloadAttendanceExcel(id, todayStr(), '', clsSlug + '_attendance_' + todayStr());
+        showAlert(
+          teacherMsg,
+          'Class closed! Excel attendance sheet downloaded (' + count + ' student' + (count === 1 ? '' : 's') + ' present).',
+          'ok'
+        );
+      } else {
+        showAlert(
+          teacherMsg,
+          res.session_pin
             ? 'Session opened! Live Classroom PIN: ' + res.session_pin
-            : 'Class session opened (no PIN required).'
-          : 'Class attendance closed.',
-        'ok'
-      );
+            : 'Class session opened (no PIN required).',
+          'ok'
+        );
+      }
     } catch (err) {
       showAlert(teacherMsg, err.message, 'err');
     }
@@ -1740,6 +1751,297 @@
       document.getElementById('addClassForm').reset();
       await loadClasses();
       showAlert(teacherMsg, 'New class added!', 'ok');
+    } catch (err) {
+      showAlert(teacherMsg, err.message, 'err');
+    }
+  });
+
+  // Zero-dependency genuine .xlsx (OOXML ZIP) generator for Excel / Sheets / Numbers
+  function xmlEsc(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function excelColName(indexZeroBased) {
+    let n = indexZeroBased + 1;
+    let s = '';
+    while (n > 0) {
+      const r = (n - 1) % 26;
+      s = String.fromCharCode(65 + r) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  function crc32Bytes(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) {
+      crc ^= bytes[i];
+      for (let j = 0; j < 8; j++) {
+        crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+      }
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function buildStoredZip(files) {
+    const encoder = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    function pushU16(arr, pos, v) {
+      arr[pos] = v & 0xff;
+      arr[pos + 1] = (v >>> 8) & 0xff;
+    }
+    function pushU32(arr, pos, v) {
+      arr[pos] = v & 0xff;
+      arr[pos + 1] = (v >>> 8) & 0xff;
+      arr[pos + 2] = (v >>> 16) & 0xff;
+      arr[pos + 3] = (v >>> 24) & 0xff;
+    }
+
+    files.forEach(function (f) {
+      const nameBytes = encoder.encode(f.name);
+      const dataBytes = encoder.encode(f.content);
+      const crc = crc32Bytes(dataBytes);
+
+      const lh = new Uint8Array(30 + nameBytes.length);
+      pushU32(lh, 0, 0x04034b50);
+      pushU16(lh, 4, 20);
+      pushU16(lh, 6, 0);
+      pushU16(lh, 8, 0);
+      pushU16(lh, 10, 0);
+      pushU16(lh, 12, 0);
+      pushU32(lh, 14, crc);
+      pushU32(lh, 18, dataBytes.length);
+      pushU32(lh, 22, dataBytes.length);
+      pushU16(lh, 26, nameBytes.length);
+      pushU16(lh, 28, 0);
+      lh.set(nameBytes, 30);
+      localParts.push(lh, dataBytes);
+
+      const ch = new Uint8Array(46 + nameBytes.length);
+      pushU32(ch, 0, 0x02014b50);
+      pushU16(ch, 4, 20);
+      pushU16(ch, 6, 20);
+      pushU16(ch, 8, 0);
+      pushU16(ch, 10, 0);
+      pushU16(ch, 12, 0);
+      pushU16(ch, 14, 0);
+      pushU32(ch, 16, crc);
+      pushU32(ch, 20, dataBytes.length);
+      pushU32(ch, 24, dataBytes.length);
+      pushU16(ch, 28, nameBytes.length);
+      pushU16(ch, 30, 0);
+      pushU16(ch, 32, 0);
+      pushU16(ch, 34, 0);
+      pushU16(ch, 36, 0);
+      pushU32(ch, 38, 0);
+      pushU32(ch, 42, offset);
+      ch.set(nameBytes, 46);
+      centralParts.push(ch);
+
+      offset += lh.length + dataBytes.length;
+    });
+
+    let centralSize = 0;
+    centralParts.forEach(function (p) { centralSize += p.length; });
+
+    const eocd = new Uint8Array(22);
+    pushU32(eocd, 0, 0x06054b50);
+    pushU16(eocd, 4, 0);
+    pushU16(eocd, 6, 0);
+    pushU16(eocd, 8, files.length);
+    pushU16(eocd, 10, files.length);
+    pushU32(eocd, 12, centralSize);
+    pushU32(eocd, 16, offset);
+    pushU16(eocd, 20, 0);
+
+    return new Blob(localParts.concat(centralParts, [eocd]), {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+  }
+
+  function buildXlsxBlob(sheetName, headers, rows, colWidths) {
+    const safeSheet = xmlEsc(String(sheetName || 'Attendance').slice(0, 31));
+    const lastCol = excelColName(headers.length - 1);
+    const totalRows = rows.length + 1;
+
+    const colsXml = '<cols>' + headers.map(function (_, i) {
+      const w = (colWidths && colWidths[i]) || 18;
+      return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
+    }).join('') + '</cols>';
+
+    let sheetRows = '<row r="1">';
+    headers.forEach(function (h, cIdx) {
+      const ref = excelColName(cIdx) + '1';
+      sheetRows += '<c r="' + ref + '" s="1" t="inlineStr"><is><t>' + xmlEsc(h) + '</t></is></c>';
+    });
+    sheetRows += '</row>';
+
+    rows.forEach(function (row, rIdx) {
+      const rNum = rIdx + 2;
+      sheetRows += '<row r="' + rNum + '">';
+      row.forEach(function (cell, cIdx) {
+        const ref = excelColName(cIdx) + rNum;
+        if (typeof cell === 'number' && Number.isFinite(cell)) {
+          sheetRows += '<c r="' + ref + '" s="2"><v>' + cell + '</v></c>';
+        } else {
+          sheetRows += '<c r="' + ref + '" s="2" t="inlineStr"><is><t>' + xmlEsc(cell) + '</t></is></c>';
+        }
+      });
+      sheetRows += '</row>';
+    });
+
+    const files = [
+      {
+        name: '[Content_Types].xml',
+        content:
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+          '<Default Extension="xml" ContentType="application/xml"/>' +
+          '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+          '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+          '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+          '</Types>'
+      },
+      {
+        name: '_rels/.rels',
+        content:
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+          '</Relationships>'
+      },
+      {
+        name: 'xl/workbook.xml',
+        content:
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+          '<sheets><sheet name="' + safeSheet + '" sheetId="1" r:id="rId1"/></sheets>' +
+          '</workbook>'
+      },
+      {
+        name: 'xl/_rels/workbook.xml.rels',
+        content:
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+          '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+          '</Relationships>'
+      },
+      {
+        name: 'xl/styles.xml',
+        content:
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+          '<fonts count="2">' +
+          '<font><sz val="11"/><name val="Calibri"/></font>' +
+          '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
+          '</fonts>' +
+          '<fills count="3">' +
+          '<fill><patternFill patternType="none"/></fill>' +
+          '<fill><patternFill patternType="gray125"/></fill>' +
+          '<fill><patternFill patternType="solid"><fgColor rgb="FF2563EB"/><bgColor indexed="64"/></patternFill></fill>' +
+          '</fills>' +
+          '<borders count="2">' +
+          '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+          '<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border>' +
+          '</borders>' +
+          '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+          '<cellXfs count="3">' +
+          '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+          '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>' +
+          '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>' +
+          '</cellXfs>' +
+          '</styleSheet>'
+      },
+      {
+        name: 'xl/worksheets/sheet1.xml',
+        content:
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+          colsXml +
+          '<sheetData>' + sheetRows + '</sheetData>' +
+          '<autoFilter ref="A1:' + lastCol + totalRows + '"/>' +
+          '</worksheet>'
+      }
+    ];
+
+    return buildStoredZip(files);
+  }
+
+  async function downloadAttendanceExcel(classId, dateFilter, searchFilter, filePrefix) {
+    if (!isTeacher()) return 0;
+    const params = new URLSearchParams();
+    if (classId) params.set('class_id', classId);
+    if (dateFilter) params.set('date', dateFilter);
+    if (searchFilter) params.set('search', searchFilter);
+
+    const res = await api('/api/attendance/all?' + params.toString(), { method: 'GET' });
+    const records = (res.records || []).slice().sort(function (a, b) {
+      return String(a.roll_no || '').localeCompare(String(b.roll_no || ''));
+    });
+
+    const headers = [
+      'Sr No',
+      'Roll No',
+      'Student Name',
+      'Status',
+      'Date',
+      'Marked At',
+      'Course Code',
+      'Subject',
+      'Room',
+      'Distance (m)'
+    ];
+    const colWidths = [8, 18, 28, 12, 14, 22, 16, 30, 18, 14];
+    const rows = records.map(function (r, idx) {
+      return [
+        idx + 1,
+        r.roll_no || '',
+        r.student_name || '',
+        r.status || 'Present',
+        r.date_str || '',
+        r.marked_at || '',
+        r.course_code || '',
+        r.class_title || '',
+        r.room_name || '',
+        Number(r.distance_meters || 0)
+      ];
+    });
+
+    const blob = buildXlsxBlob('Attendance', headers, rows, colWidths);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = (filePrefix || 'attendance_' + todayStr()) + '.xlsx';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 1000);
+    return records.length;
+  }
+
+  document.getElementById('exportExcelBtn').addEventListener('click', async function () {
+    if (!isTeacher()) return;
+    try {
+      const clsId = filterClassSelect.value || '';
+      const dateVal = filterDateInput.value || '';
+      const searchVal = filterSearchInput.value.trim();
+      const cls = clsId ? classesList.find(function (c) { return String(c.id) === String(clsId); }) : null;
+      const prefix = (cls && cls.course_code ? cls.course_code.replace(/[^A-Za-z0-9_-]+/g, '_') + '_' : '') +
+        'attendance_' + (dateVal || 'all_dates');
+      const count = await downloadAttendanceExcel(clsId, dateVal, searchVal, prefix);
+      showAlert(teacherMsg, 'Excel sheet downloaded (' + count + ' record' + (count === 1 ? '' : 's') + ').', 'ok');
     } catch (err) {
       showAlert(teacherMsg, err.message, 'err');
     }

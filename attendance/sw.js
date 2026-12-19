@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-attendance-v7';
+const CACHE_NAME = 'smart-attendance-v8';
 const APP_SHELL = [
   './',
   './index.html',
