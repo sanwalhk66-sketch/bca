@@ -215,6 +215,9 @@
       if (!match || (await hashPw(pw)) !== match.pwHash) {
         throw new Error('Invalid credentials.');
       }
+      if (match.role === 'student' && iden !== String(match.roll_no || '').trim().toLowerCase()) {
+        throw new Error('Students must sign in using their Roll Number (e.g. BCA-2026-01).');
+      }
       writeJson(L_SESSION, { userId: match.id });
       return { user: { id: match.id, name: match.name, roll_no: match.roll_no, email: match.email, role: match.role } };
     }
@@ -606,6 +609,9 @@
       const match = Array.isArray(rows) ? rows[0] : null;
       if (!match || match.password_hash !== pwHash) {
         throw new Error('Invalid credentials.');
+      }
+      if (match.role === 'student' && iden !== String(match.roll_no || '').trim().toLowerCase()) {
+        throw new Error('Students must sign in using their Roll Number (e.g. BCA-2026-01).');
       }
       const userObj = { id: match.id, name: match.name, roll_no: match.roll_no, email: match.email, role: match.role };
       writeJson(CLOUD_SESS_KEY, userObj);
