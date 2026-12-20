@@ -564,17 +564,24 @@
   const CLOUD_SESS_KEY = 'att-supabase-session';
 
   function getCloudConfig() {
+    const globalCfg = window.ATTENDANCE_CLOUD_CONFIG || {};
+    const hasGlobal = Boolean(globalCfg.supabaseUrl && globalCfg.supabaseAnonKey);
     const saved = readJson(CLOUD_CFG_KEY, null);
     if (saved && saved.supabaseUrl && saved.supabaseAnonKey) {
-      return {
-        supabaseUrl: saved.supabaseUrl.replace(/\/+$/, ''),
-        supabaseAnonKey: saved.supabaseAnonKey.trim()
-      };
+      const savedUrl = String(saved.supabaseUrl).trim().replace(/\/+$/, '');
+      const isBadSaved = savedUrl.includes('mcp.supabase.com') || !/^https:\/\/.+\.supabase\.co$/i.test(savedUrl);
+      if (isBadSaved) {
+        try { localStorage.removeItem(CLOUD_CFG_KEY); } catch (e) {}
+      } else if (!hasGlobal) {
+        return {
+          supabaseUrl: savedUrl,
+          supabaseAnonKey: String(saved.supabaseAnonKey).trim()
+        };
+      }
     }
-    const globalCfg = window.ATTENDANCE_CLOUD_CONFIG || {};
-    if (globalCfg.supabaseUrl && globalCfg.supabaseAnonKey) {
+    if (hasGlobal) {
       return {
-        supabaseUrl: String(globalCfg.supabaseUrl).replace(/\/+$/, ''),
+        supabaseUrl: String(globalCfg.supabaseUrl).trim().replace(/\/+$/, ''),
         supabaseAnonKey: String(globalCfg.supabaseAnonKey).trim()
       };
     }
@@ -588,12 +595,17 @@
     const headers = Object.assign(
       {
         apikey: cfg.supabaseAnonKey,
-        Authorization: 'Bearer ' + cfg.supabaseAnonKey,
-        'Content-Type': 'application/json'
+        Authorization: 'Bearer ' + cfg.supabaseAnonKey
       },
+      opts.body ? { 'Content-Type': 'application/json' } : {},
       opts.headers || {}
     );
-    const res = await fetch(cfg.supabaseUrl + relPath, Object.assign({ cache: 'no-store' }, opts, { headers: headers }));
+    let res;
+    try {
+      res = await fetch(cfg.supabaseUrl + relPath, Object.assign({ cache: 'no-store' }, opts, { headers: headers }));
+    } catch (netErr) {
+      throw new Error('Could not reach database server (' + cfg.supabaseUrl + '). Check your internet connection or try refreshing.');
+    }
     const text = await res.text();
     let data = null;
     try {
