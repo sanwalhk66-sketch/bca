@@ -492,6 +492,31 @@
       };
     }
 
+    if (cleanPath === '/api/admin/students' && method === 'GET') {
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
+      const cutoffMs = Date.now() - 90 * 1000;
+      const students = readJson(L_USERS, [])
+        .filter(function (u) { return u.role === 'student'; })
+        .sort(function (a, b) { return String(a.roll_no || '').localeCompare(String(b.roll_no || '')); })
+        .map(function (u) {
+          const online = Boolean(u.last_seen_at && new Date(u.last_seen_at).getTime() >= cutoffMs);
+          return { id: u.id, name: u.name, roll_no: u.roll_no, email: u.email, online: online, last_seen_at: u.last_seen_at || null };
+        });
+      return {
+        total_students: students.length,
+        online_count: students.filter(function (s) { return s.online; }).length,
+        students: students
+      };
+    }
+
+    const delStuLocal = cleanPath.match(/^\/api\/admin\/students\/(\d+)$/);
+    if (delStuLocal && method === 'DELETE') {
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
+      const sid = Number(delStuLocal[1]);
+      writeJson(L_USERS, readJson(L_USERS, []).filter(function (u) { return !(u.id === sid && u.role === 'student'); }));
+      return { ok: true };
+    }
+
     if (cleanPath === '/api/admin/online-students') {
       if (user.role !== 'teacher') throw new Error('Admin access required.');
       const cutoffMs = Date.now() - 90 * 1000;
@@ -920,6 +945,35 @@
       };
     }
 
+    if (cleanPath === '/api/admin/students' && method === 'GET') {
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
+      const cutoffIso = new Date(Date.now() - 90 * 1000).toISOString();
+      const rows = await sbFetch('/rest/v1/att_users?role=eq.student&select=id,name,roll_no,email,last_seen_at,created_at&order=roll_no.asc,id.asc');
+      const students = (Array.isArray(rows) ? rows : []).map(function (u) {
+        return {
+          id: u.id,
+          name: u.name,
+          roll_no: u.roll_no,
+          email: u.email,
+          online: Boolean(u.last_seen_at && u.last_seen_at >= cutoffIso),
+          last_seen_at: u.last_seen_at || null,
+          created_at: u.created_at || null
+        };
+      });
+      return {
+        total_students: students.length,
+        online_count: students.filter(function (s) { return s.online; }).length,
+        students: students
+      };
+    }
+
+    const delStuSb = cleanPath.match(/^\/api\/admin\/students\/(\d+)$/);
+    if (delStuSb && method === 'DELETE') {
+      if (user.role !== 'teacher') throw new Error('Admin access required.');
+      await sbFetch('/rest/v1/att_users?id=eq.' + delStuSb[1] + '&role=eq.student', { method: 'DELETE' });
+      return { ok: true };
+    }
+
     if (cleanPath === '/api/admin/online-students') {
       if (user.role !== 'teacher') throw new Error('Admin access required.');
       const cutoffIso = new Date(Date.now() - 90 * 1000).toISOString();
@@ -1175,6 +1229,10 @@
     if (onlinePanel) onlinePanel.hidden = true;
     const onlineList = document.getElementById('onlineStudentsList');
     if (onlineList) onlineList.innerHTML = '';
+    const regBody = document.getElementById('regStudentsBody');
+    if (regBody) regBody.innerHTML = '';
+    const regBadge = document.getElementById('regStudentsBadge');
+    if (regBadge) regBadge.textContent = '0 registered';
     const teacherPanel = document.querySelector('[data-view-panel="teacher"]');
     if (teacherPanel) teacherPanel.hidden = true;
     const teacherTab = document.getElementById('teacherTabBtn');
@@ -2354,9 +2412,68 @@
     });
   }
 
+  let allRegisteredStudents = [];
+
+  function renderRegisteredStudents() {
+    const tbody = document.getElementById('regStudentsBody');
+    const badge = document.getElementById('regStudentsBadge');
+    const searchEl = document.getElementById('regStudentSearch');
+    if (!tbody) return;
+    const q = (searchEl && searchEl.value || '').trim().toLowerCase();
+    const list = allRegisteredStudents.filter(function (s) {
+      if (!q) return true;
+      return (
+        String(s.id).includes(q) ||
+        String(s.roll_no || '').toLowerCase().includes(q) ||
+        String(s.name || '').toLowerCase().includes(q) ||
+        String(s.email || '').toLowerCase().includes(q)
+      );
+    });
+    if (badge) {
+      badge.textContent = list.length + ' of ' + allRegisteredStudents.length + ' registered';
+    }
+    tbody.innerHTML = '';
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="muted">No registered students found.</td></tr>';
+      return;
+    }
+    list.forEach(function (s) {
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><code>#' + escapeHtml(s.id) + '</code></td>' +
+        '<td><strong>' + escapeHtml(s.roll_no || '') + '</strong></td>' +
+        '<td>' + escapeHtml(s.name || '') + '</td>' +
+        '<td>' + escapeHtml(s.email || '') + '</td>' +
+        '<td>' + (s.online ? '<span class="badge badge-ok">🟢 Online</span>' : '<span class="badge badge-neutral">Offline</span>') + '</td>' +
+        '<td><button type="button" class="btn btn-outline btn-sm del-stu-btn">🗑️</button></td>';
+      tr.querySelector('.del-stu-btn').addEventListener('click', async function () {
+        if (!isTeacher()) return;
+        await api('/api/admin/students/' + s.id, { method: 'DELETE' });
+        await loadRegisteredStudents();
+        await loadOnlineStudents();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function loadRegisteredStudents() {
+    if (!isTeacher()) return;
+    try {
+      const res = await api('/api/admin/students');
+      allRegisteredStudents = res.students || [];
+      renderRegisteredStudents();
+    } catch (e) {}
+  }
+
+  const regStudentSearch = document.getElementById('regStudentSearch');
+  if (regStudentSearch) regStudentSearch.addEventListener('input', renderRegisteredStudents);
+  const refreshStudentsBtn = document.getElementById('refreshStudentsBtn');
+  if (refreshStudentsBtn) refreshStudentsBtn.addEventListener('click', loadRegisteredStudents);
+
   async function loadAllAttendance() {
     if (!currentUser || currentUser.role !== 'teacher') return;
     loadOnlineStudents();
+    loadRegisteredStudents();
     const params = new URLSearchParams();
     if (filterClassSelect.value) params.set('class_id', filterClassSelect.value);
     if (filterDateInput.value) params.set('date', filterDateInput.value);

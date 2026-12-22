@@ -343,6 +343,34 @@
         </div>
         <div id="allRecordsGrid" class="records-grid"></div>
       </article>
+
+      <article class="panel" style="margin-top:18px;" id="registeredStudentsPanel">
+        <div class="panel-head">
+          <div>
+            <h2>Registered Students (IDs &amp; Accounts)</h2>
+            <span class="muted" id="regStudentsBadge" style="font-size:0.8rem;">0 registered</span>
+          </div>
+          <div class="btn-row">
+            <input type="search" id="regStudentSearch" placeholder="Search ID, roll no, name, or email...">
+            <button type="button" class="btn btn-outline btn-sm" id="refreshStudentsBtn">🔄 Refresh</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Roll No</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="regStudentsBody"></tbody>
+          </table>
+        </div>
+      </article>
     </section>
   </main>
 
